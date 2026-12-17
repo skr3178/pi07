@@ -4,12 +4,14 @@
 The implementation goal is active. Entries below preserve the history of
 diagnostics; their older "next" instructions are not the current queue.
 
+**Next direction (2026-12-17): [pi1_lite_plan.md](pi1_lite_plan.md), a small reproduction of π1's mechanisms.**
+
 **Restart plan (2026-11-25): [plan_2026-11-25.md](plan_2026-11-25.md). All trials at a glance: [trials_overview.md](trials_overview.md).** Updated 2026-10-30 after the baseline discussion and Section V implementation. Main plan and resume point: [reconstruction.md](reconstruction.md). Measurements and decision rules: [run_scorecard.md](run_scorecard.md).
 
 ## Small-scale Section V test (2026-11-27): goal images, metadata and prompt dropout all work in an 11M-parameter policy
 
 Code in `toy/`: `build_cache.py` (LIBERO-Goal at 96 px, 433 episodes), `toy_section_v.py` (flow-matching policy trained
-from scratch, trainable image encoders, 6000 steps, about 8 minutes a run), `rollout.py` and `compare_videos.py`
+from scratch, trainable image encoders, 6000 steps, 2.3 minutes alone or 7-18 when sharing the GPU), `rollout.py` and `compare_videos.py`
 (simulator). Reports in `artifacts/toy/<run>/report.json`. 50 episodes are held out (5 per task).
 
 **Offline action error on held-out episodes** (first 8 actions, normalized; three seeds each; lower is better):
