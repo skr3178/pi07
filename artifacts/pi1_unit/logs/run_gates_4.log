@@ -1,0 +1,112 @@
+2026-12-17 23:49:37 === initial: code checks
+2026-12-17 23:49:37 START tests.py
+example text:
+Task: put the white mug on the plate and put the chocolate pudding to the right of the plate
+Finished: put the white mug on the plate
+PASS E4 actions ignore the video tokens max diff 0.0e+00
+PASS E4 dropping video at test time changes nothing 1.5e-06
+PASS E4 video does see the actions 2.0e-01
+PASS E3 action expert cannot read the discrete action tokens 
+PASS E6 value cannot read the advantage or reasoning text 0.0e+00
+PASS E9/E10 action expert does read the reasoning text 
+PASS E6 V ignores the action, Q does not 
+PASS E6 value backup keeps the mean 
+PASS E3 action tokens reproduce the chunk roughly MSE 0.015 (signal is 1)
+PASS cached text generation equals a full pass 10 tokens
+PASS E3 expert losses send no gradient to the language model or ViT 
+PASS E4/E6 experts do get gradients 
+PASS E1/E3 discrete action loss trains language model and ViT together 
+{'text': 3.664, 'act_tok': 5.439, 'vit_act': 0.942, 'depth': 0.584, 'act_flow': 3.52, 'video': 2.322, 'V': 4.259, 'Q': 4.054}
+ALL PASS
+2026-12-17 23:49:42 START parity.py
+PASS flow: noisy actions equal openpi's rel diff 0.0e+00
+PASS flow: loss equals openpi's ours 3.18819, openpi 3.18819
+PASS   control: reversed time gives another loss 3.49697
+PASS flow: 10-step sampling equals openpi's rel diff 1.1e-06
+PASS   control: 5 steps gives other actions 4.6e-02
+PASS flow: action noise levels follow openpi's distribution means 0.601 / 0.602, KS p=0.87
+PASS   control: our video noise levels do not mean 0.799
+PASS value: expected value equals pi-zero-pytorch's rel diff 0.0e+00
+PASS value: TD target equals the plain loop max diff 1.5e-06, sums to 1.0000
+PASS value: V and Q losses equal pi-zero-pytorch's V 6.42961 / 6.42962, Q 6.30289 / 6.30289
+PASS   control: no discount gives another target 4.4e-01
+PASS value: advantage quantile matches its definition on a flat distribution max diff 2.0e-06
+PASS gradient blocking: same outputs as pi-zero-pytorch's attention rel diff 9.2e-07
+PASS gradient blocking: same expert gradients rel diff 3.0e-07
+PASS gradient blocking: backbone gets none in either 0.0e+00 / 0.0e+00
+PASS   control: without blocking it does 8.1e+04
+action tokens on 824 validation chunks (error in units of the action's standard deviation; FAST length 9-44)
+                                    tokens   bits      MSE  arm MSE  gripper right
+ours, 4 coefficients (in use)         28.0    196   0.0094   0.0072          99.9%
+ours, 5 coefficients                  35.0    245   0.0059   0.0041         100.0%
+ours, 6 coefficients                  42.0    294   0.0042   0.0027         100.0%
+ours, 8 coefficients                  56.0    392   0.0025   0.0015         100.0%
+ours, 16 coefficients                112.0    784   0.0004   0.0005         100.0%
+FAST                                  22.3    246   0.0032   0.0037         100.0%
+ALL PASS
+2026-12-17 23:49:52 skip, exists: artifacts/pi1_unit/gates/G1.json
+gates: G1 reconstruction error=pass, G1 gripper direction kept=pass
+2026-12-17 23:49:52 PASSED artifacts/pi1_unit/gates/G1.json
+2026-12-17 23:49:52 skip, exists: artifacts/pi1_unit/gates/G2.json
+gates: G2a depth from our encoder=pass, G2b actions from our encoder=pass, G2c actions vs frozen DINOv2-small=pass
+2026-12-17 23:49:52 PASSED artifacts/pi1_unit/gates/G2.json
+2026-12-17 23:49:52 === r1: backbone + action expert
+2026-12-17 23:49:52 skip, exists: /media/skr/storage/checkpoints/pi1_unit/gate_r1/model.pt
+2026-12-17 23:49:52 skip, exists: artifacts/pi1_unit/gates/R_gate_r1.json
+gates: G3 backbone action tokens (teacher-forced)=pass, G4 plan exact match (generated)=pass, G4 motion: gripper command right=pass, G4 motion: target pixel error=pass, G5 flow actions, zero noise, generated text=pass, G5 original: one random flow sample=FAIL, G8 memory frames are used=FAIL
+2026-12-17 23:49:52 PASSED artifacts/pi1_unit/gates/R_gate_r1.json
+2026-12-17 23:49:52 === r2: + video
+2026-12-17 23:49:52 skip, exists: /media/skr/storage/checkpoints/pi1_unit/gate_r2/model.pt
+2026-12-17 23:49:52 skip, exists: artifacts/pi1_unit/gates/R_gate_r2.json
+gates: G3 backbone action tokens (teacher-forced)=pass, G4 plan exact match (generated)=pass, G4 motion: gripper command right=pass, G4 motion: target pixel error=pass, G5 flow actions, zero noise, generated text=pass, G5 original: one random flow sample=FAIL, G6 future latents from the video branch=pass, G6 video does not hurt actions (vs gate_r1)=pass, G8 memory frames are used=FAIL
+2026-12-17 23:49:52 PASSED artifacts/pi1_unit/gates/R_gate_r2.json
+2026-12-17 23:49:52 === record attempts with r2
+2026-12-17 23:49:52 skip, exists: /media/skr/storage/datasets/pi1_unit/rollouts/collect_r2/meta.npz
+2026-12-17 23:49:52 skip, exists: /media/skr/storage/datasets/pi1_unit/rollouts/collect_r2/main_latent.npy
+2026-12-17 23:49:52 skip, exists: /media/skr/storage/datasets/pi1_unit/rollouts/valuecheck_r2/meta.npz
+2026-12-17 23:49:52 skip, exists: /media/skr/storage/datasets/pi1_unit/rollouts/valuecheck_r2/main_latent.npy
+2026-12-17 23:49:52 === r3: + value
+2026-12-17 23:49:52 skip, exists: /media/skr/storage/checkpoints/pi1_unit/gate_r3/model.pt
+2026-12-17 23:49:52 skip, exists: artifacts/pi1_unit/gates/G7_gate_r3.json
+gates: G7 V separates successful from failed episodes (AUC)=pass, G7 V rises along successful episodes=pass
+2026-12-17 23:49:52 PASSED artifacts/pi1_unit/gates/G7_gate_r3.json
+2026-12-17 23:49:52 === ASSEMBLED: full model
+2026-12-17 23:49:52 START train full
+{"step": 15800, "sec": 7185, "text": 0.1395, "act_tok": 2.1561, "vit_act": 0.3412, "depth": 0.0377, "act_flow": 0.2837, "video": 0.4419, "V": 2.1143, "Q": 2.0504}
+{"step": 16000, "sec": 7272, "text": 0.1388, "act_tok": 2.1501, "vit_act": 0.3361, "depth": 0.0368, "act_flow": 0.278, "video": 0.4423, "V": 2.1049, "Q": 2.0439}
+EVAL 16000 {'full': {'error': 0.4742, 'plan_accuracy': 0.9932}, 'no_reasoning': {'error': 0.4968}, 'oracle_text': {'error': 0.3801}, 'q0': {'error': 0.4749, 'plan_accuracy': 0.9909}}
+{"step": 16200, "sec": 7410, "text": 0.139, "act_tok": 2.1571, "vit_act": 0.3394, "depth": 0.0358, "act_flow": 0.28, "video": 0.4429, "V": 2.1405, "Q": 2.0758}
+{"step": 16400, "sec": 7497, "text": 0.1379, "act_tok": 2.1442, "vit_act": 0.34, "depth": 0.0363, "act_flow": 0.2813, "video": 0.4424, "V": 2.1184, "Q": 2.055}
+{"step": 16600, "sec": 7584, "text": 0.1369, "act_tok": 2.147, "vit_act": 0.3352, "depth": 0.0368, "act_flow": 0.2778, "video": 0.443, "V": 2.1101, "Q": 2.0463}
+{"step": 16800, "sec": 7671, "text": 0.1369, "act_tok": 2.1615, "vit_act": 0.3386, "depth": 0.0362, "act_flow": 0.2835, "video": 0.442, "V": 2.0936, "Q": 2.0295}
+{"step": 17000, "sec": 7757, "text": 0.1351, "act_tok": 2.1366, "vit_act": 0.3342, "depth": 0.0377, "act_flow": 0.2784, "video": 0.4399, "V": 2.0549, "Q": 1.9955}
+{"step": 17200, "sec": 7845, "text": 0.1356, "act_tok": 2.1453, "vit_act": 0.3388, "depth": 0.0369, "act_flow": 0.2809, "video": 0.4379, "V": 2.0804, "Q": 2.0217}
+{"step": 17400, "sec": 7932, "text": 0.1345, "act_tok": 2.1247, "vit_act": 0.3336, "depth": 0.0359, "act_flow": 0.2763, "video": 0.4398, "V": 2.0769, "Q": 2.0111}
+{"step": 17600, "sec": 8020, "text": 0.1333, "act_tok": 2.1334, "vit_act": 0.3366, "depth": 0.036, "act_flow": 0.2808, "video": 0.4408, "V": 2.0805, "Q": 2.0133}
+{"step": 17800, "sec": 8107, "text": 0.1338, "act_tok": 2.1334, "vit_act": 0.3342, "depth": 0.0355, "act_flow": 0.2743, "video": 0.4402, "V": 2.0801, "Q": 2.0161}
+{"step": 18000, "sec": 8194, "text": 0.1344, "act_tok": 2.1183, "vit_act": 0.3328, "depth": 0.0359, "act_flow": 0.2747, "video": 0.4399, "V": 2.0863, "Q": 2.0107}
+{"step": 18200, "sec": 8281, "text": 0.1326, "act_tok": 2.1452, "vit_act": 0.3362, "depth": 0.0353, "act_flow": 0.2773, "video": 0.4396, "V": 2.0816, "Q": 2.0212}
+{"step": 18400, "sec": 8368, "text": 0.1326, "act_tok": 2.1362, "vit_act": 0.3352, "depth": 0.0355, "act_flow": 0.2773, "video": 0.4383, "V": 2.0857, "Q": 2.0186}
+{"step": 18600, "sec": 8454, "text": 0.1292, "act_tok": 2.1055, "vit_act": 0.3367, "depth": 0.0351, "act_flow": 0.2741, "video": 0.4363, "V": 2.0642, "Q": 1.9979}
+{"step": 18800, "sec": 8540, "text": 0.1317, "act_tok": 2.1141, "vit_act": 0.3341, "depth": 0.0355, "act_flow": 0.2761, "video": 0.4373, "V": 2.0651, "Q": 2.0024}
+{"step": 19000, "sec": 8626, "text": 0.1307, "act_tok": 2.1039, "vit_act": 0.3347, "depth": 0.0357, "act_flow": 0.2717, "video": 0.4363, "V": 2.051, "Q": 1.9853}
+{"step": 19200, "sec": 8713, "text": 0.1311, "act_tok": 2.11, "vit_act": 0.329, "depth": 0.0345, "act_flow": 0.272, "video": 0.4349, "V": 2.0614, "Q": 2.0038}
+{"step": 19400, "sec": 8799, "text": 0.1277, "act_tok": 2.0967, "vit_act": 0.3319, "depth": 0.0351, "act_flow": 0.276, "video": 0.4389, "V": 2.0449, "Q": 1.983}
+{"step": 19600, "sec": 8885, "text": 0.1292, "act_tok": 2.1129, "vit_act": 0.3321, "depth": 0.0352, "act_flow": 0.274, "video": 0.4372, "V": 2.0658, "Q": 2.0064}
+{"step": 19800, "sec": 8971, "text": 0.1294, "act_tok": 2.1034, "vit_act": 0.3324, "depth": 0.0345, "act_flow": 0.275, "video": 0.4365, "V": 2.0713, "Q": 2.0097}
+{"step": 20000, "sec": 9057, "text": 0.1289, "act_tok": 2.1114, "vit_act": 0.3333, "depth": 0.0357, "act_flow": 0.274, "video": 0.4356, "V": 2.0479, "Q": 1.9875}
+EVAL 20000 {'full': {'error': 0.4724, 'plan_accuracy': 0.984}, 'no_reasoning': {'error': 0.493}, 'oracle_text': {'error': 0.3767}, 'q0': {'error': 0.4789, 'plan_accuracy': 0.984}}
+peak GB 19.0 seconds 9107
+2026-12-18 02:21:47 START offline full
+PASS G3 backbone action tokens (teacher-forced): 0.3065 (mark: < blind baseline (0.6257))
+FAIL G4 plan exact match (generated): 0.798 (mark: >= 0.8 and > stale-list baseline (0.918))
+FAIL G4 motion: gripper command right: 0.836 (mark: >= 0.9)
+PASS G4 motion: target pixel error: 12.5 (mark: < 'gripper stays put' baseline (14.04 px))
+PASS G5 flow actions, zero noise, generated text: 0.3736 (mark: < tokens decoded from own tokens, generated text (0.4703) and < blind (0.6257))
+FAIL (informative) G5 original: one random flow sample: 0.4908 (mark: < G3 teacher-forced tokens (0.3065); replaced 2026-12-17, see GATES.md)
+PASS G6 future latents from the video branch: 0.5581 (mark: < copying the current frame (0.6977))
+PASS G6 video does not hurt actions (vs gate_r2): 0.3736 (mark: <= gate_r2 + 0.01 (0.3752))
+FAIL (informative) G8 memory frames are used: -0.003 (mark: plan accuracy drops when past frames are blanked)
+R_full: 5/7 blocking gates pass
+gates: G3 backbone action tokens (teacher-forced)=pass, G4 plan exact match (generated)=FAIL, G4 motion: gripper command right=FAIL, G4 motion: target pixel error=pass, G5 flow actions, zero noise, generated text=pass, G5 original: one random flow sample=FAIL, G6 future latents from the video branch=pass, G6 video does not hurt actions (vs gate_r2)=pass, G8 memory frames are used=FAIL
+2026-12-18 02:23:51 BLOCKING GATE FAILED in artifacts/pi1_unit/gates/R_full.json, stopping

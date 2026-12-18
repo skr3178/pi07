@@ -5,6 +5,7 @@ from pathlib import Path
 import numpy as np
 
 ROOT = Path(__file__).resolve().parent.parent; EXEC, PLAN_EVERY, MAX = 8, 24, 520
+SPLITS = dict(dev=(0, 2), test=(2, 28), collect=(30, 15), valuecheck=(45, 5))   # first start, count; never overlapping. valuecheck: held-out episodes for gate G7
 
 
 def worker(conn):
@@ -34,7 +35,7 @@ def main(a):
     from data import BACK, NMEM, SEC, TOK, enc, meta_text, prompt_text
     from model import ADIM, H, Pi1Unit
     import think
-    D = "cuda"; ck = torch.load(a.checkpoint, map_location="cpu", weights_only=False); model = Pi1Unit(ck["stats"]); model.load_state_dict(ck["model"]); model = model.float().to(D).eval(); S = {k: np.asarray(v, np.float32) for k, v in ck["stats"].items()}
+    D = "cuda"; ck = torch.load(a.checkpoint, map_location="cpu", weights_only=False); model = Pi1Unit(ck["stats"], base=ck["args"].get("base", "text")); model.load_state_dict(ck["model"]); model = model.float().to(D).eval(); S = {k: np.asarray(v, np.float32) for k, v in ck["stats"].items()}
     out = ROOT / "artifacts/pi1_unit/rollouts" / a.name; out.mkdir(parents=True, exist_ok=False); ctx = mp.get_context("spawn"); pipes, procs = [], []
     for _ in range(a.envs): c, w = ctx.Pipe(); p = ctx.Process(target=worker, args=(w,), daemon=True); p.start(); pipes.append(c); procs.append(p)
     jobs = [(t, i) for i in range(a.first_init, a.first_init + a.starts) for t in range(10)]; rows, rec = [], []; g = torch.Generator(D).manual_seed(a.seed); t0 = time.time(); think_s = act_s = 0.; calls = 0
@@ -48,7 +49,7 @@ def main(a):
             ids, seg = [], []; fresh = step % PLAN_EVERY == 0
             for k in live:
                 e = E[k]; old = e["mem"][max(0, len(e["mem"]) - 1 - BACK // PLAN_EVERY)]; A, B = enc(prompt_text(e["task"], old)), enc(meta_text(a.speed or None, a.q if a.q >= 0 else None)) if a.speed or a.q >= 0 else []
-                P = enc(e["plan"]) if a.reason and not fresh and e["plan"] else []; ids.append(A + B + P); seg.append([1] * len(A) + [2] * len(B) + [3] * len(P))
+                P = enc(e["plan"]) if a.reason and not fresh and e["plan"] else (enc("Plan:") if a.reason and fresh and a.force_plan else []); ids.append(A + B + P); seg.append([1] * len(A) + [2] * len(B) + [3] * len(P))
             L = max(map(len, ids)); pad = lambda x, v: torch.tensor([r + [v] * (L - len(r)) for r in x], device=D); pick = lambda f: torch.from_numpy(np.stack([f(E[k]) for k in live])).to(D)
             b = dict(main=pick(lambda e: e["main"][-1].transpose(2, 0, 1)), wrist=pick(lambda e: e["wrist"][-1].transpose(2, 0, 1)), mem=pick(lambda e: np.stack([e["main"][max(0, len(e["main"]) - 1 - SEC * m)] for m in range(NMEM, 0, -1)]).transpose(0, 3, 1, 2)), state=pick(lambda e: (e["state"][-1] - S["state_mean"]) / S["state_std"]), ids=pad(ids, 0), seg=pad(seg, -1))
             with torch.no_grad(), torch.autocast(D, torch.bfloat16):
@@ -57,7 +58,8 @@ def main(a):
                     r = think.generate_text(model, b, 2 if fresh else 1, first_seg=3 if fresh else 4); cache, fs = r["cache"], r["full_seg"]; new = r["ids"][:, L:].cpu(); ns = r["seg"][:, L:].cpu()
                     for j, k in enumerate(live):
                         if fresh:
-                            p = TOK.decode(new[j][ns[j] == 3]); E[k]["plan"] = p; f = p.split("finished ")[-1].split("; next")[0].strip() if "finished " in p else "nothing"; E[k]["mem"].append(() if f == "nothing" else tuple(f.split(", ")))
+                            p = ("Plan:" if a.force_plan else "") + TOK.decode(new[j][ns[j] == 3]); E[k]["plan"] = p; f = p.split("finished ")[-1].split("; next")[0].strip() if "finished " in p else None
+                            E[k]["mem"].append(E[k]["mem"][-1] if f is None and a.force_plan else () if f in (None, "nothing") else tuple(f.split(", ")))   # no plan parsed: keep the memory (old code reset it)
                         E[k]["motion"] = TOK.decode(new[j][ns[j] == 4]).strip(); E[k]["log"].append((step, E[k]["plan"].strip(), E[k]["motion"]))
                 else: x, fs = model.embed(model.images(b), b); cache = model.backbone(x)[1]
                 torch.cuda.synchronize(); t2 = time.time(); act = model.sample_actions(cache, fs, torch.randn(len(live), H, ADIM, device=D, generator=g)).float().cpu().numpy() * S["act_std"] + S["act_mean"]; think_s += t2 - t1; act_s += time.time() - t2; calls += 1
@@ -87,5 +89,7 @@ def main(a):
 
 
 if __name__ == "__main__":
-    p = argparse.ArgumentParser(); p.add_argument("--name", required=True); p.add_argument("--checkpoint", required=True); p.add_argument("--starts", type=int, default=5); p.add_argument("--first-init", type=int, default=0); p.add_argument("--envs", type=int, default=20); p.add_argument("--q", type=int, default=90, help="-1 = leave out"); p.add_argument("--speed", default="fast")
-    p.add_argument("--reason", type=int, default=1); p.add_argument("--record", action="store_true"); p.add_argument("--noise", type=float, default=0.); p.add_argument("--videos", type=int, default=0, help="record videos for this many starts per task"); p.add_argument("--seed", type=int, default=0); main(p.parse_args())
+    p = argparse.ArgumentParser(); p.add_argument("--name", required=True); p.add_argument("--checkpoint", required=True); p.add_argument("--split", choices=list(SPLITS), default="dev"); p.add_argument("--starts", type=int, default=0, help="0 = the whole split"); p.add_argument("--envs", type=int, default=20); p.add_argument("--q", type=int, default=90, help="-1 = leave out"); p.add_argument("--speed", default="fast"); p.add_argument("--force-plan", type=int, default=1, help="0 = old behaviour: the model may skip the plan line")
+    p.add_argument("--reason", type=int, default=1); p.add_argument("--record", action="store_true"); p.add_argument("--noise", type=float, default=0.); p.add_argument("--videos", type=int, default=0, help="record videos for this many starts per task"); p.add_argument("--seed", type=int, default=0); a = p.parse_args(); a.first_init, n = SPLITS[a.split]; a.starts = min(a.starts or n, n)
+    if a.record and a.split not in ("collect", "valuecheck"): p.error("episodes may only be recorded on the collect and valuecheck splits")
+    main(a)

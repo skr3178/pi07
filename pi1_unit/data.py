@@ -64,7 +64,8 @@ class Data:
     def __init__(s, rollouts=(), heldout=5, batch_frac=0.5):
         s.names = json.loads((CACHE / "info.json").read_text()); s.demo = Store(CACHE, s.names); s.stores = [s.demo] + [Store(ROLL / r, s.names) for r in rollouts]; s.frac = batch_frac
         m = s.demo.m; rng = np.random.default_rng(0); held = [e for k in np.unique(m["task"]) for e in rng.permutation(np.unique(m["episode"][m["task"] == k]))[:heldout]]
-        s.heldout = sorted(int(e) for e in held); out = np.isin(m["episode"], s.heldout); s.train = [np.flatnonzero(~out)] + [np.arange(r.n) for r in s.stores[1:]]; s.eval = np.flatnonzero(out)[::12]
+        s.heldout = sorted(int(e) for e in held); out = np.isin(m["episode"], s.heldout); s.train = [np.flatnonzero(~out)] + [np.arange(r.n) for r in s.stores[1:]]; val = [e for i, e in enumerate(held) if i % heldout < 2]   # per task: 2 episodes to steer decisions, 3 untouched until the end
+        s.val, s.test = (np.flatnonzero(np.isin(m["episode"], list(x)))[::6] for x in (val, set(held) - set(val))); s.eval = s.val
         a, st = m["action"][~out], m["state"][~out]; am, sd = a.mean(0), a.std(0) + 1e-6; k = np.arange(H); ix = s.train[0][m["ep_end"][s.train[0]] - s.train[0] >= H - 1][::7]
         dct = np.stack([np.cos(np.pi / H * (k + .5) * i) * np.sqrt((1 if i == 0 else 2) / H) for i in range(NCOEF)]); c = np.einsum("kh,bhd->bkd", dct, (m["action"][ix[:, None] + k] - am) / sd)
         z = s.demo.lat["main"][s.train[0][::197]].astype(np.float32)

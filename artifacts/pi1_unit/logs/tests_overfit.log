@@ -1,0 +1,24 @@
+example text:
+Task: put the white mug on the plate and put the chocolate pudding to the right of the plate
+Finished: put the white mug on the plate
+
+PASS E4 actions ignore the video tokens max diff 0.0e+00
+PASS E4 dropping video at test time changes nothing 1.5e-06
+PASS E4 video does see the actions 2.0e-01
+PASS E3 action expert cannot read the discrete action tokens 
+PASS E6 value cannot read the advantage or reasoning text 0.0e+00
+PASS E9/E10 action expert does read the reasoning text 
+PASS E6 V ignores the action, Q does not 
+PASS E6 value backup keeps the mean 
+PASS E3 action tokens reproduce the chunk roughly MSE 0.015 (signal is 1)
+PASS cached text generation equals a full pass 10 tokens
+PASS E3 expert losses send no gradient to the language model or ViT 
+PASS E4/E6 experts do get gradients 
+PASS E1/E3 discrete action loss trains language model and ViT together 
+{'text': 3.664, 'act_tok': 5.439, 'vit_act': 0.942, 'depth': 0.584, 'act_flow': 3.52, 'video': 2.322, 'V': 4.259, 'Q': 4.054}
+100 {'text': 0.0, 'act_tok': 0.001, 'vit_act': 0.389, 'depth': 0.295, 'act_flow': 0.323, 'video': 1.51, 'V': 2.514, 'Q': 2.514} 18s
+200 {'text': 0.0, 'act_tok': 0.0, 'vit_act': 0.163, 'depth': 0.083, 'act_flow': 0.112, 'video': 1.207, 'V': 0.417, 'Q': 0.417} 35s
+300 {'text': 0.0, 'act_tok': 0.0, 'vit_act': 0.048, 'depth': 0.058, 'act_flow': 0.064, 'video': 1.049, 'V': 0.204, 'Q': 0.204} 53s
+400 {'text': 0.0, 'act_tok': 0.0, 'vit_act': 0.028, 'depth': 0.035, 'act_flow': 0.128, 'video': 0.84, 'V': 0.109, 'Q': 0.109} 70s
+PASS overfits one batch (text, tokens, flow) 
+ALL PASS

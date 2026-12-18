@@ -1,0 +1,14 @@
+{
+ "G7 V separates successful from failed episodes (AUC)": {
+  "value": 0.795,
+  "mark": ">= 0.75",
+  "passed": true,
+  "blocking": true
+ },
+ "G7 V rises along successful episodes": {
+  "value": 0.182,
+  "mark": "> 0",
+  "passed": true,
+  "blocking": true
+ }
+}

@@ -1,0 +1,27 @@
+500 vit 0.319 blind 0.592 dino 0.465 73s
+1000 vit 0.221 blind 0.481 dino 0.381 179s
+1500 vit 0.224 blind 0.540 dino 0.384 254s
+2000 vit 0.199 blind 0.501 dino 0.371 329s
+2500 vit 0.213 blind 0.538 dino 0.395 403s
+3000 vit 0.206 blind 0.521 dino 0.377 478s
+{'vit': 0.376, 'blind': 0.6257, 'dino': 0.3623, 'depth': 0.0393, 'depth0': 0.4478}
+PASS G2a depth from our encoder: 0.0393 (mark: <= 0.5 x predicting zero (0.4478))
+PASS G2b actions from our encoder: 0.376 (mark: < blind baseline, state + task id (0.6257))
+PASS (informative) G2c actions vs frozen DINOv2-small: 0.376 (mark: <= 1.1 x DINOv2 probe (0.3623))
+Traceback (most recent call last):
+  File "/home/skr/Downloads/pi_07/pi07_code/pi1_unit/gates.py", line 165, in <module>
+    data = Data(); {"G1": lambda: g1(data), "G2": lambda: g2(data, a.steps), "R": lambda: run_gates(data, a.run, a.ref), "G7": lambda: g7(data, a.run, a.rollouts)}[a.which]()
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/skr/Downloads/pi_07/pi07_code/pi1_unit/gates.py", line 165, in <lambda>
+    data = Data(); {"G1": lambda: g1(data), "G2": lambda: g2(data, a.steps), "R": lambda: run_gates(data, a.run, a.ref), "G7": lambda: g7(data, a.run, a.rollouts)}[a.which]()
+                                                          ^^^^^^^^^^^^^^^^^
+  File "/home/skr/Downloads/pi_07/pi07_code/pi1_unit/gates.py", line 86, in g2
+    results["_baselines"] = e; save("G2"); torch.save(vit.state_dict(), CKPT / "gate_G2_vit.pt")
+                               ^^^^^^^^^^
+  File "/home/skr/Downloads/pi_07/pi07_code/pi1_unit/gates.py", line 29, in save
+    blocking = [k for k, v in results.items() if v["blocking"]]; print(f"{name}: {sum(results[k]['passed'] for k in blocking)}/{len(blocking)} blocking gates pass")
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/skr/Downloads/pi_07/pi07_code/pi1_unit/gates.py", line 29, in <listcomp>
+    blocking = [k for k, v in results.items() if v["blocking"]]; print(f"{name}: {sum(results[k]['passed'] for k in blocking)}/{len(blocking)} blocking gates pass")
+                                                 ~^^^^^^^^^^^^
+KeyError: 'blocking'

@@ -1,0 +1,46 @@
+2026-12-18 08:44:00 === stage 2: seven vision goals
+2026-12-18 08:44:00 START vision7 prep
+2026-12-18 08:44:03 skip, exists: artifacts/pi1_unit/gates/G2plus.json
+gates: G2+a depth=pass, G2+b actions vs blind=pass, G2+c actions vs 2-goal encoder (G2)=pass, G2+d normals, mean angle error (deg)=pass, G2+e COCO segmentation pixel accuracy=pass, G2+f COCO box-centre class accuracy=pass, G2+g COCO keypoint cell accuracy=pass, G2+h COCO caption perplexity=pass, G2+i COCO caption->image retrieval R@1 (1000)=pass
+2026-12-18 08:44:03 PASSED artifacts/pi1_unit/gates/G2plus.json
+2026-12-18 08:44:03 skip, exists: /media/skr/storage/checkpoints/pi1_unit/full_vit7/model.pt
+2026-12-18 08:44:03 START offline full_vit7
+PASS G3 backbone action tokens (teacher-forced): 0.2851 (mark: < blind baseline (0.6257))
+PASS G4 plan exact match (generated): 0.978 (mark: >= 0.8 and > stale-list baseline (0.918))
+PASS G4 motion: gripper command right: 0.913 (mark: >= 0.9)
+PASS G4 motion: target pixel error: 4.54 (mark: < 'gripper stays put' baseline (14.04 px))
+PASS G5 flow actions, zero noise, generated text: 0.3645 (mark: < tokens decoded from own tokens, generated text (0.4150) and < blind (0.6257))
+FAIL (informative) G5 original: one random flow sample: 0.4763 (mark: < G3 teacher-forced tokens (0.2851); replaced 2026-12-17, see GATES.md)
+PASS G6 future latents from the video branch: 0.5567 (mark: < copying the current frame (0.6977))
+PASS G6 video does not hurt actions (vs gate_r2): 0.3645 (mark: <= gate_r2 + 0.01 (0.3752))
+PASS (informative) G8 memory frames are used: 0.095 (mark: plan accuracy drops when past frames are blanked)
+R_full_vit7_deploy: 7/7 blocking gates pass
+gates: G3 backbone action tokens (teacher-forced)=pass, G4 plan exact match (generated)=pass, G4 motion: gripper command right=pass, G4 motion: target pixel error=pass, G5 flow actions, zero noise, generated text=pass, G5 original: one random flow sample=FAIL, G6 future latents from the video branch=pass, G6 video does not hurt actions (vs gate_r2)=pass, G8 memory frames are used=pass
+2026-12-18 08:45:49 PASSED artifacts/pi1_unit/gates/R_full_vit7_deploy.json
+2026-12-18 08:45:49 START sim test: full_vit7
+200/280 success 0.680 progress 0.794 722s
+220/280 success 0.677 progress 0.786 791s
+240/280 success 0.679 progress 0.786 861s
+260/280 success 0.669 progress 0.777 929s
+280/280 success 0.675 progress 0.779 999s
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+2026-12-18 09:02:34 STAGE 2 DONE

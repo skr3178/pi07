@@ -1,0 +1,8 @@
+2026-12-18 05:35:36 START fp_dev
+2026-12-18 05:37:20 DONE fp_dev 20/20 success 0.250 progress 0.383 90s
+2026-12-18 05:37:20 START full_test_fp
+2026-12-18 05:59:00 DONE full_test_fp 280/280 success 0.418 progress 0.557 1291s
+2026-12-18 05:59:00 START full_test_q0_fp
+2026-12-18 06:20:45 DONE full_test_q0_fp 280/280 success 0.396 progress 0.554 1292s
+2026-12-18 06:20:45 START stage2
+2026-12-18 08:43:52 stage2 exited 0

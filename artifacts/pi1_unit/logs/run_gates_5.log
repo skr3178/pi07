@@ -1,0 +1,234 @@
+2026-12-18 02:27:25 === initial: code checks
+2026-12-18 02:27:25 START tests.py
+example text:
+Task: put the white mug on the plate and put the chocolate pudding to the right of the plate
+Finished: put the white mug on the plate
+PASS E4 actions ignore the video tokens max diff 0.0e+00
+PASS E4 dropping video at test time changes nothing 1.5e-06
+PASS E4 video does see the actions 2.0e-01
+PASS E3 action expert cannot read the discrete action tokens 
+PASS E6 value cannot read the advantage or reasoning text 0.0e+00
+PASS E9/E10 action expert does read the reasoning text 
+PASS E6 V ignores the action, Q does not 
+PASS E6 value backup keeps the mean 
+PASS E3 action tokens reproduce the chunk roughly MSE 0.015 (signal is 1)
+PASS cached text generation equals a full pass 10 tokens
+PASS E3 expert losses send no gradient to the language model or ViT 
+PASS E4/E6 experts do get gradients 
+PASS E1/E3 discrete action loss trains language model and ViT together 
+{'text': 3.664, 'act_tok': 5.439, 'vit_act': 0.942, 'depth': 0.584, 'act_flow': 3.52, 'video': 2.322, 'V': 4.259, 'Q': 4.054}
+ALL PASS
+2026-12-18 02:27:30 START parity.py
+PASS flow: noisy actions equal openpi's rel diff 0.0e+00
+PASS flow: loss equals openpi's ours 3.18819, openpi 3.18819
+PASS   control: reversed time gives another loss 3.49697
+PASS flow: 10-step sampling equals openpi's rel diff 1.1e-06
+PASS   control: 5 steps gives other actions 4.6e-02
+PASS flow: action noise levels follow openpi's distribution means 0.601 / 0.602, KS p=0.87
+PASS   control: our video noise levels do not mean 0.799
+PASS value: expected value equals pi-zero-pytorch's rel diff 0.0e+00
+PASS value: TD target equals the plain loop max diff 1.5e-06, sums to 1.0000
+PASS value: V and Q losses equal pi-zero-pytorch's V 6.42961 / 6.42962, Q 6.30289 / 6.30289
+PASS   control: no discount gives another target 4.4e-01
+PASS value: advantage quantile matches its definition on a flat distribution max diff 2.0e-06
+PASS gradient blocking: same outputs as pi-zero-pytorch's attention rel diff 9.2e-07
+PASS gradient blocking: same expert gradients rel diff 3.0e-07
+PASS gradient blocking: backbone gets none in either 0.0e+00 / 0.0e+00
+PASS   control: without blocking it does 8.1e+04
+action tokens on 824 validation chunks (error in units of the action's standard deviation; FAST length 9-44)
+                                    tokens   bits      MSE  arm MSE  gripper right
+ours, 4 coefficients (in use)         28.0    196   0.0094   0.0072          99.9%
+ours, 5 coefficients                  35.0    245   0.0059   0.0041         100.0%
+ours, 6 coefficients                  42.0    294   0.0042   0.0027         100.0%
+ours, 8 coefficients                  56.0    392   0.0025   0.0015         100.0%
+ours, 16 coefficients                112.0    784   0.0004   0.0005         100.0%
+FAST                                  22.3    246   0.0032   0.0037         100.0%
+ALL PASS
+2026-12-18 02:27:37 skip, exists: artifacts/pi1_unit/gates/G1.json
+gates: G1 reconstruction error=pass, G1 gripper direction kept=pass
+2026-12-18 02:27:37 PASSED artifacts/pi1_unit/gates/G1.json
+2026-12-18 02:27:37 skip, exists: artifacts/pi1_unit/gates/G2.json
+gates: G2a depth from our encoder=pass, G2b actions from our encoder=pass, G2c actions vs frozen DINOv2-small=pass
+2026-12-18 02:27:37 PASSED artifacts/pi1_unit/gates/G2.json
+2026-12-18 02:27:37 === r1: backbone + action expert
+2026-12-18 02:27:37 skip, exists: /media/skr/storage/checkpoints/pi1_unit/gate_r1/model.pt
+2026-12-18 02:27:37 skip, exists: artifacts/pi1_unit/gates/R_gate_r1.json
+gates: G3 backbone action tokens (teacher-forced)=pass, G4 plan exact match (generated)=pass, G4 motion: gripper command right=pass, G4 motion: target pixel error=pass, G5 flow actions, zero noise, generated text=pass, G5 original: one random flow sample=FAIL, G8 memory frames are used=FAIL
+2026-12-18 02:27:37 PASSED artifacts/pi1_unit/gates/R_gate_r1.json
+2026-12-18 02:27:37 === r2: + video
+2026-12-18 02:27:37 skip, exists: /media/skr/storage/checkpoints/pi1_unit/gate_r2/model.pt
+2026-12-18 02:27:37 skip, exists: artifacts/pi1_unit/gates/R_gate_r2.json
+gates: G3 backbone action tokens (teacher-forced)=pass, G4 plan exact match (generated)=pass, G4 motion: gripper command right=pass, G4 motion: target pixel error=pass, G5 flow actions, zero noise, generated text=pass, G5 original: one random flow sample=FAIL, G6 future latents from the video branch=pass, G6 video does not hurt actions (vs gate_r1)=pass, G8 memory frames are used=FAIL
+2026-12-18 02:27:37 PASSED artifacts/pi1_unit/gates/R_gate_r2.json
+2026-12-18 02:27:37 === record attempts with r2
+2026-12-18 02:27:37 skip, exists: /media/skr/storage/datasets/pi1_unit/rollouts/collect_r2/meta.npz
+2026-12-18 02:27:37 skip, exists: /media/skr/storage/datasets/pi1_unit/rollouts/collect_r2/main_latent.npy
+2026-12-18 02:27:37 skip, exists: /media/skr/storage/datasets/pi1_unit/rollouts/valuecheck_r2/meta.npz
+2026-12-18 02:27:37 skip, exists: /media/skr/storage/datasets/pi1_unit/rollouts/valuecheck_r2/main_latent.npy
+2026-12-18 02:27:37 === r3: + value
+2026-12-18 02:27:37 skip, exists: /media/skr/storage/checkpoints/pi1_unit/gate_r3/model.pt
+2026-12-18 02:27:37 skip, exists: artifacts/pi1_unit/gates/G7_gate_r3.json
+gates: G7 V separates successful from failed episodes (AUC)=pass, G7 V rises along successful episodes=pass
+2026-12-18 02:27:37 PASSED artifacts/pi1_unit/gates/G7_gate_r3.json
+2026-12-18 02:27:37 === ASSEMBLED: full model
+2026-12-18 02:27:37 skip, exists: /media/skr/storage/checkpoints/pi1_unit/full/model.pt
+2026-12-18 02:27:37 skip, exists: artifacts/pi1_unit/gates/R_full_deploy.json
+gates: G3 backbone action tokens (teacher-forced)=pass, G4 plan exact match (generated)=pass, G4 motion: gripper command right=pass, G4 motion: target pixel error=pass, G5 flow actions, zero noise, generated text=pass, G5 original: one random flow sample=FAIL, G6 future latents from the video branch=pass, G6 video does not hurt actions (vs gate_r2)=pass, G8 memory frames are used=FAIL
+2026-12-18 02:27:37 PASSED artifacts/pi1_unit/gates/R_full_deploy.json
+2026-12-18 02:27:37 START sim dev
+20/20 success 0.300 progress 0.458 113s
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+2026-12-18 02:29:38 START sim test: full
+200/280 success 0.330 progress 0.510 964s
+220/280 success 0.336 progress 0.514 1046s
+240/280 success 0.346 progress 0.519 1132s
+260/280 success 0.342 progress 0.526 1219s
+280/280 success 0.336 progress 0.523 1303s
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+2026-12-18 02:51:32 START sim test: no reasoning
+200/280 success 0.275 progress 0.465 369s
+220/280 success 0.277 progress 0.464 406s
+240/280 success 0.283 progress 0.468 442s
+260/280 success 0.281 progress 0.467 478s
+280/280 success 0.286 progress 0.470 515s
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+2026-12-18 03:00:24 START sim test: no advantage
+200/280 success 0.305 progress 0.508 788s
+220/280 success 0.309 progress 0.509 861s
+240/280 success 0.312 progress 0.510 929s
+260/280 success 0.319 progress 0.515 1000s
+280/280 success 0.311 progress 0.508 1068s
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+2026-12-18 03:18:21 START train no video
+{"step": 15800, "sec": 5655, "text": 0.1377, "act_tok": 2.1447, "vit_act": 0.3413, "depth": 0.0383, "act_flow": 0.2798, "V": 2.0507, "Q": 1.9854}
+{"step": 16000, "sec": 5725, "text": 0.137, "act_tok": 2.1414, "vit_act": 0.3366, "depth": 0.0371, "act_flow": 0.2757, "V": 2.0628, "Q": 2.0089}
+EVAL 16000 {'full': {'error': 0.4804, 'plan_accuracy': 0.9874}, 'no_reasoning': {'error': 0.5003}, 'oracle_text': {'error': 0.3812}, 'q0': {'error': 0.4827, 'plan_accuracy': 0.9863}}
+{"step": 16200, "sec": 5841, "text": 0.137, "act_tok": 2.1493, "vit_act": 0.3391, "depth": 0.0362, "act_flow": 0.2821, "V": 2.1091, "Q": 2.0475}
+{"step": 16400, "sec": 5911, "text": 0.1351, "act_tok": 2.1347, "vit_act": 0.3397, "depth": 0.0367, "act_flow": 0.2775, "V": 2.0879, "Q": 2.028}
+{"step": 16600, "sec": 5982, "text": 0.135, "act_tok": 2.1364, "vit_act": 0.3352, "depth": 0.0373, "act_flow": 0.2764, "V": 2.0775, "Q": 2.0109}
+{"step": 16800, "sec": 6052, "text": 0.1344, "act_tok": 2.1521, "vit_act": 0.3391, "depth": 0.0369, "act_flow": 0.2814, "V": 2.0365, "Q": 1.9732}
+{"step": 17000, "sec": 6122, "text": 0.1334, "act_tok": 2.1269, "vit_act": 0.3349, "depth": 0.0375, "act_flow": 0.2773, "V": 2.0094, "Q": 1.9496}
+{"step": 17200, "sec": 6192, "text": 0.1335, "act_tok": 2.1345, "vit_act": 0.3394, "depth": 0.037, "act_flow": 0.2776, "V": 2.0177, "Q": 1.9661}
+{"step": 17400, "sec": 6263, "text": 0.1321, "act_tok": 2.1132, "vit_act": 0.3347, "depth": 0.0364, "act_flow": 0.2746, "V": 2.0126, "Q": 1.9505}
+{"step": 17600, "sec": 6333, "text": 0.1308, "act_tok": 2.1241, "vit_act": 0.3368, "depth": 0.0364, "act_flow": 0.277, "V": 2.0291, "Q": 1.9555}
+{"step": 17800, "sec": 6403, "text": 0.1318, "act_tok": 2.1209, "vit_act": 0.3336, "depth": 0.0358, "act_flow": 0.2761, "V": 2.0351, "Q": 1.9754}
+{"step": 18000, "sec": 6474, "text": 0.1323, "act_tok": 2.1074, "vit_act": 0.3329, "depth": 0.0363, "act_flow": 0.2726, "V": 2.0304, "Q": 1.9608}
+{"step": 18200, "sec": 6544, "text": 0.1295, "act_tok": 2.1338, "vit_act": 0.3367, "depth": 0.0356, "act_flow": 0.2812, "V": 2.0479, "Q": 1.9892}
+{"step": 18400, "sec": 6614, "text": 0.13, "act_tok": 2.1208, "vit_act": 0.3352, "depth": 0.0358, "act_flow": 0.2779, "V": 2.0411, "Q": 1.9739}
+{"step": 18600, "sec": 6684, "text": 0.1271, "act_tok": 2.0958, "vit_act": 0.3369, "depth": 0.0355, "act_flow": 0.276, "V": 2.0249, "Q": 1.9598}
+{"step": 18800, "sec": 6755, "text": 0.1286, "act_tok": 2.1024, "vit_act": 0.3339, "depth": 0.036, "act_flow": 0.2772, "V": 2.0241, "Q": 1.9623}
+{"step": 19000, "sec": 6825, "text": 0.1284, "act_tok": 2.091, "vit_act": 0.3344, "depth": 0.036, "act_flow": 0.2745, "V": 2.0018, "Q": 1.9399}
+{"step": 19200, "sec": 6895, "text": 0.129, "act_tok": 2.0985, "vit_act": 0.3296, "depth": 0.035, "act_flow": 0.2689, "V": 2.0226, "Q": 1.9651}
+{"step": 19400, "sec": 6965, "text": 0.1257, "act_tok": 2.0861, "vit_act": 0.3328, "depth": 0.0355, "act_flow": 0.272, "V": 1.9989, "Q": 1.9366}
+{"step": 19600, "sec": 7035, "text": 0.1268, "act_tok": 2.1003, "vit_act": 0.3323, "depth": 0.0355, "act_flow": 0.2697, "V": 2.0264, "Q": 1.9617}
+{"step": 19800, "sec": 7106, "text": 0.1262, "act_tok": 2.0908, "vit_act": 0.3325, "depth": 0.0349, "act_flow": 0.2712, "V": 2.0426, "Q": 1.9809}
+{"step": 20000, "sec": 7176, "text": 0.1263, "act_tok": 2.1001, "vit_act": 0.3341, "depth": 0.0363, "act_flow": 0.2713, "V": 2.0218, "Q": 1.9658}
+EVAL 20000 {'full': {'error': 0.4805, 'plan_accuracy': 0.984}, 'no_reasoning': {'error': 0.495}, 'oracle_text': {'error': 0.3774}, 'q0': {'error': 0.4793, 'plan_accuracy': 0.9829}}
+peak GB 16.5 seconds 7221
+2026-12-18 05:18:52 START sim test: no video
+200/280 success 0.440 progress 0.611 716s
+220/280 success 0.441 progress 0.609 784s
+240/280 success 0.438 progress 0.601 852s
+260/280 success 0.427 progress 0.597 921s
+280/280 success 0.425 progress 0.591 990s
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+full_test              success 94/280 = 0.336  progress 0.523
+full_test_noreason     success 80/280 = 0.286  progress 0.470
+full_test_q0           success 87/280 = 0.311  progress 0.508
+full_test_novideo      success 119/280 = 0.425  progress 0.591
+2026-12-18 05:35:28 ALL DONE

@@ -1,0 +1,14 @@
+normals main 0 34523 1s
+normals main 6400 34523 71s
+normals main 12800 34523 143s
+normals main 19200 34523 213s
+normals main 25600 34523 285s
+normals main 32000 34523 350s
+normals wrist 0 34523 369s
+normals wrist 6400 34523 419s
+normals wrist 12800 34523 519s
+normals wrist 19200 34523 621s
+normals wrist 25600 34523 723s
+normals wrist 32000 34523 824s
+caption embeddings val (5000, 5, 576)
+caption embeddings train (118287, 5, 576)

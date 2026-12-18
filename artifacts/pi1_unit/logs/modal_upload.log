@@ -1,0 +1,7 @@
++ modal volume put pi1-models /media/skr/storage/models/pi1_unit/SmolLM2-135M-Instruct /SmolLM2-135M-Instruct
+✓ Uploaded directory '/media/skr/storage/models/pi1_unit/SmolLM2-135M-Instruct' 
+to '/SmolLM2-135M-Instruct'
++ modal volume put pi1-unit-data /media/skr/storage/datasets/pi1_unit/rollouts/collect_r2 /rollouts/collect_r2
+✓ Uploaded directory '/media/skr/storage/datasets/pi1_unit/rollouts/collect_r2' 
+to '/rollouts/collect_r2'
++ modal volume put pi1-unit-data /media/skr/storage/datasets/pi1_unit/libero10_128 /libero10_128

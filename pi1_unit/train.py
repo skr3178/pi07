@@ -43,7 +43,9 @@ def evaluate(model, data, modes, bs=96):
 def main(a):
     torch.manual_seed(a.seed); torch.backends.cuda.matmul.allow_tf32 = True; off = set(filter(None, a.off.split(","))); use = tuple({"video", "value", "depth"} - off); data = Data([r for r in a.rollouts.split(",") if r], batch_frac=a.rollout_frac)
     for st in data.stores: st.u = torch.from_numpy(st.u).share_memory_().numpy()                      # loader processes read the live quantile table
-    model = Pi1Unit(data.stats).to(D); ema = copy.deepcopy(model).eval(); lm = list(model.lm.parameters()); ids = set(map(id, lm)); rest = [p for p in model.parameters() if id(p) not in ids]
+    model = Pi1Unit(data.stats, base=a.base).to(D)
+    if a.vit_init: print("vision encoder from", a.vit_init, model.vit.load_state_dict(torch.load(a.vit_init, map_location=D)), flush=True)
+    ema = copy.deepcopy(model).eval(); lm = list(model.lm.parameters()) + (list(model.vit.enc.parameters()) + list(model.vit.conn.parameters()) if a.base == "vlm" else []); ids = set(map(id, lm)); rest = [p for p in model.parameters() if id(p) not in ids]   # pretrained parts get the lower rate
     opt = torch.optim.AdamW([dict(params=lm, lr=1e-4), dict(params=rest, lr=3e-4)], betas=(.9, .95), weight_decay=1e-4, fused=True)
     sched = torch.optim.lr_scheduler.LambdaLR(opt, lambda i: min(1, (i + 1) / 500) * (.05 + .95 * .5 * (1 + math.cos(math.pi * min(1, i / a.steps)))))
     out, ck = OUT / a.name, CKPT / a.name; out.mkdir(parents=True, exist_ok=True); ck.mkdir(parents=True, exist_ok=True); rep = dict(args=vars(a), heldout=data.heldout, train=[], eval=[]); t0 = time.time(); run = {}
@@ -70,5 +72,5 @@ def main(a):
 
 
 if __name__ == "__main__":
-    p = argparse.ArgumentParser(); p.add_argument("--name", required=True); p.add_argument("--steps", type=int, default=20000); p.add_argument("--batch", type=int, default=64); p.add_argument("--seed", type=int, default=0); p.add_argument("--off", default="")
-    p.add_argument("--rollouts", default=""); p.add_argument("--rollout-frac", type=float, default=.3); p.add_argument("--eval-every", type=int, default=4000); p.add_argument("--value-warmup", type=int, default=3000); p.add_argument("--workers", type=int, default=8); main(p.parse_args())
+    p = argparse.ArgumentParser(); p.add_argument("--name", required=True); p.add_argument("--steps", type=int, default=20000); p.add_argument("--batch", type=int, default=32); p.add_argument("--seed", type=int, default=0); p.add_argument("--off", default="")
+    p.add_argument("--rollouts", default=""); p.add_argument("--rollout-frac", type=float, default=.3); p.add_argument("--eval-every", type=int, default=4000); p.add_argument("--value-warmup", type=int, default=3000); p.add_argument("--workers", type=int, default=8); p.add_argument("--vit-init", default=""); p.add_argument("--base", default="text", choices=["text", "vlm"]); main(p.parse_args())

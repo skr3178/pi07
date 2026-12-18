@@ -14,6 +14,7 @@ from transformers import LlamaForCausalLM
 from transformers.models.llama.modeling_llama import apply_rotary_pos_emb, repeat_kv
 
 LM = "/media/skr/storage/models/pi1_unit/SmolLM2-135M-Instruct"
+VLM = "/media/skr/storage/models/pi1_unit/SmolVLM2-256M-Video-Instruct"   # base="vlm": π1's "pretrained VLM" ablation
 H, ADIM, SDIM, NB, NCOEF, NBINS, VOCAB = 16, 7, 8, 128, 4, 51, 49152   # chunk, dims, action-token bins, DCT coefficients, value bins
 NMEM, VID = 5, 128                                                     # past frames at 1 Hz; 2 cameras x 8x8 latent tokens
 
@@ -39,6 +40,15 @@ class ViT(nn.Module):
             q, kk, v = k["qkv"](k["n1"](x)).view(b, n, 3, s.heads, -1).permute(2, 0, 3, 1, 4)
             x = x + k["o"](F.scaled_dot_product_attention(q, kk, v).transpose(1, 2).reshape(b, n, d)); x = x + k["m"](k["n2"](x))
         return s.norm(x)
+
+
+class VLMVision(nn.Module):
+    """SmolVLM2's pretrained SigLIP encoder + connector. 128-px frames are upsampled to 512 px and come out as 64 tokens already in the language model's space."""
+    def __init__(s, vlm, w):
+        super().__init__(); s.enc, s.conn = vlm.model.vision_model, vlm.model.connector; s.enc.gradient_checkpointing_enable()   # 512-px frames: memory
+        s.depth = nn.Linear(w, 4); s.act = nn.Sequential(nn.Linear(2 * w + SDIM, 512), nn.GELU(), nn.Linear(512, H * ADIM))
+
+    def forward(s, x): return s.conn(s.enc(pixel_values=F.interpolate(x, 512, mode="bilinear")).last_hidden_state)
 
 
 class Norm(nn.Module):
@@ -75,11 +85,17 @@ def temb(t, d=128):
 
 
 class Pi1Unit(nn.Module):
-    def __init__(s, stats, dg=256, dv=128, video_skew=4.0, gamma=0.995, vision=None):
-        super().__init__(); s.video_skew, s.gamma = video_skew, gamma
-        s.lm = LlamaForCausalLM.from_pretrained(LM, dtype=torch.float32, attn_implementation="sdpa"); w = s.lm.config.hidden_size; nl = s.lm.config.num_hidden_layers
-        s.vit = ViT() if vision is None else vision; dv_in = 384
-        s.proj = nn.Sequential(nn.Linear(dv_in, w), nn.GELU(), nn.Linear(w, w)); s.view = nn.Parameter(torch.zeros(2 + NMEM, 1, w)); s.state_in = nn.Linear(SDIM, w)
+    def __init__(s, stats, dg=256, dv=128, video_skew=4.0, gamma=0.995, vision=None, base="text"):
+        super().__init__(); s.video_skew, s.gamma, s.base = video_skew, gamma, base
+        if base == "vlm":
+            from transformers import AutoModelForImageTextToText
+            vlm = AutoModelForImageTextToText.from_pretrained(VLM, dtype=torch.float32); cfg = vlm.config.text_config; cfg._attn_implementation = "sdpa"
+            s.lm = LlamaForCausalLM(cfg); s.lm.model, s.lm.lm_head = vlm.model.text_model, vlm.lm_head; w = cfg.hidden_size; nl = cfg.num_hidden_layers
+            s.vit = VLMVision(vlm, w); s.proj = nn.Identity(); del vlm
+        else:
+            s.lm = LlamaForCausalLM.from_pretrained(LM, dtype=torch.float32, attn_implementation="sdpa"); w = s.lm.config.hidden_size; nl = s.lm.config.num_hidden_layers
+            s.vit = ViT() if vision is None else vision; dv_in = 384; s.proj = nn.Sequential(nn.Linear(dv_in, w), nn.GELU(), nn.Linear(w, w))
+        s.view = nn.Parameter(torch.zeros(2 + NMEM, 1, w)); s.state_in = nn.Linear(SDIM, w)
         s.act_emb = nn.Embedding(NB, w); s.act_pos = nn.Parameter(torch.zeros(NCOEF * ADIM, w)); s.act_head = nn.Linear(w, NB); nn.init.normal_(s.act_emb.weight, std=.1)
         s.gen = Expert(dg, nl); s.a_in, s.a_out = nn.Linear(ADIM, dg), nn.Linear(dg, ADIM); s.v_in, s.v_out = nn.Linear(128, dg), nn.Linear(dg, 128)
         s.a_pos, s.v_pos = nn.Parameter(torch.randn(H, dg) * .02), nn.Parameter(torch.randn(VID, dg) * .02)

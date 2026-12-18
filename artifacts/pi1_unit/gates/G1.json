@@ -1,0 +1,14 @@
+{
+ "G1 reconstruction error": {
+  "value": 0.0094,
+  "mark": "<= 0.01",
+  "passed": true,
+  "blocking": true
+ },
+ "G1 gripper direction kept": {
+  "value": 0.9986,
+  "mark": ">= 0.99",
+  "passed": true,
+  "blocking": true
+ }
+}

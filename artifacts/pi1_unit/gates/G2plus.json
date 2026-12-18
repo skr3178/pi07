@@ -1,0 +1,63 @@
+{
+ "G2+a depth": {
+  "value": 0.0508,
+  "mark": "<= 0.5 x predicting zero (0.4478)",
+  "passed": true,
+  "blocking": true
+ },
+ "G2+b actions vs blind": {
+  "value": 0.3738,
+  "mark": "< blind (0.6257)",
+  "passed": true,
+  "blocking": true
+ },
+ "G2+c actions vs 2-goal encoder (G2)": {
+  "value": 0.3738,
+  "mark": "<= 1.05 x G2 encoder (0.3760)",
+  "passed": true,
+  "blocking": false
+ },
+ "G2+d normals, mean angle error (deg)": {
+  "value": 8.48,
+  "mark": "< average-normal baseline (16.66)",
+  "passed": true,
+  "blocking": true
+ },
+ "G2+e COCO segmentation pixel accuracy": {
+  "value": 0.728,
+  "mark": "> all-background (0.670)",
+  "passed": true,
+  "blocking": true
+ },
+ "G2+f COCO box-centre class accuracy": {
+  "value": 0.423,
+  "mark": "> most common class (0.294)",
+  "passed": true,
+  "blocking": true
+ },
+ "G2+g COCO keypoint cell accuracy": {
+  "value": 0.207,
+  "mark": "> 1/64 chance x 5 (0.078)",
+  "passed": true,
+  "blocking": true
+ },
+ "G2+h COCO caption perplexity": {
+  "value": 35.3,
+  "mark": "< word-frequency baseline (893.8)",
+  "passed": true,
+  "blocking": true
+ },
+ "G2+i COCO caption->image retrieval R@1 (1000)": {
+  "value": 0.069,
+  "mark": "> 10 x chance (0.010)",
+  "passed": true,
+  "blocking": true
+ },
+ "_values": {
+  "act": 0.3738064467906952,
+  "depth": 0.05079668387770653,
+  "depth0": 0.4477798640727997,
+  "normal": 8.482272148132324,
+  "normal0": 16.660572052001953
+ }
+}

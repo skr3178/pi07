@@ -1,5 +1,7 @@
 # π1-lite: a small local reproduction of π1's mechanisms
 
+One-to-one comparison with π1: [pi1_unit/MAPPING.md](pi1_unit/MAPPING.md). Architecture diagrams: [pi1_unit/ARCHITECTURE.md](pi1_unit/ARCHITECTURE.md).
+
 Written 2026-12-17. Source paper: `../pi1.pdf`. Builds on the small test in `toy/` (results in [todo.md](todo.md)).
 
 **Question:** do π1's main design choices each help at small scale, in simulation?
@@ -128,7 +130,9 @@ Only with a Stage B model that works.
 ## 6. How we decide
 
 - **Offline:** action error on held-out episodes, three seeds, episode-level confidence intervals. Seeds currently differ by about 0.003.
-- **Simulator:** 50 starts × 10 tasks = **500 episodes per condition**, same starts for all. With 20 episodes we could not separate 13/20 from 16/20; with 500 we can detect roughly 8 points.
+- **Simulator starts (50 per task) are split and never shared:** 0–1 development, 2–29 final test, 30–49 collecting training episodes. Corrected 2026-12-17: the first version used all 50 for testing.
+- **Simulator test:** 28 starts × 10 tasks = **280 episodes per condition**, same starts for all. That detects differences of roughly 12 points.
+- **Held-out demonstrations (5 per task):** 2 for validation during development, 3 for the final test.
 - **Simulator success decides** when the two disagree.
 - Arms, gates and main metric are fixed before each stage runs. Failed arms are reported too.
 
@@ -148,7 +152,7 @@ Estimates from those numbers:
 
 | Stage | GPU time |
 |---|---|
-| A: about 25 small runs + 500-episode evaluations | 5–8 h (the transformer expert's speed is not measured yet) |
+| A: about 25 small runs + 280-episode evaluations | 5–8 h (the transformer expert's speed is not measured yet) |
 | B2: 2 pilot runs of 480,000 samples | 3.3 h |
 | B3: 9 runs of 480,000 samples | 15 h; up to 46 h if runs need 1.5M samples, as the small test did |
 | B and C simulator runs | to be measured; text generation will slow them |

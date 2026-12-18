@@ -1,0 +1,201 @@
+2026-12-17 21:52:47 === initial: code checks
+2026-12-17 21:52:47 START tests.py
+example text:
+Task: put the white mug on the plate and put the chocolate pudding to the right of the plate
+Finished: put the white mug on the plate
+PASS E4 actions ignore the video tokens max diff 0.0e+00
+PASS E4 dropping video at test time changes nothing 1.5e-06
+PASS E4 video does see the actions 2.0e-01
+PASS E3 action expert cannot read the discrete action tokens 
+PASS E6 value cannot read the advantage or reasoning text 0.0e+00
+PASS E9/E10 action expert does read the reasoning text 
+PASS E6 V ignores the action, Q does not 
+PASS E6 value backup keeps the mean 
+PASS E3 action tokens reproduce the chunk roughly MSE 0.015 (signal is 1)
+PASS cached text generation equals a full pass 10 tokens
+PASS E3 expert losses send no gradient to the language model or ViT 
+PASS E4/E6 experts do get gradients 
+PASS E1/E3 discrete action loss trains language model and ViT together 
+{'text': 3.664, 'act_tok': 5.439, 'vit_act': 0.942, 'depth': 0.584, 'act_flow': 3.52, 'video': 2.322, 'V': 4.259, 'Q': 4.054}
+ALL PASS
+2026-12-17 21:52:52 START parity.py
+PASS flow: noisy actions equal openpi's rel diff 0.0e+00
+PASS flow: loss equals openpi's ours 3.18819, openpi 3.18819
+PASS   control: reversed time gives another loss 3.49697
+PASS flow: 10-step sampling equals openpi's rel diff 1.1e-06
+PASS   control: 5 steps gives other actions 4.6e-02
+PASS flow: action noise levels follow openpi's distribution means 0.601 / 0.602, KS p=0.87
+PASS   control: our video noise levels do not mean 0.799
+PASS value: expected value equals pi-zero-pytorch's rel diff 0.0e+00
+PASS value: TD target equals the plain loop max diff 1.5e-06, sums to 1.0000
+PASS value: V and Q losses equal pi-zero-pytorch's V 6.42961 / 6.42962, Q 6.30289 / 6.30289
+PASS   control: no discount gives another target 4.4e-01
+PASS value: advantage quantile matches its definition on a flat distribution max diff 2.0e-06
+PASS gradient blocking: same outputs as pi-zero-pytorch's attention rel diff 9.2e-07
+PASS gradient blocking: same expert gradients rel diff 3.0e-07
+PASS gradient blocking: backbone gets none in either 0.0e+00 / 0.0e+00
+PASS   control: without blocking it does 8.1e+04
+action tokens on 824 validation chunks (error in units of the action's standard deviation; FAST length 9-44)
+                                    tokens   bits      MSE  arm MSE  gripper right
+ours, 4 coefficients (in use)         28.0    196   0.0094   0.0072          99.9%
+ours, 5 coefficients                  35.0    245   0.0059   0.0041         100.0%
+ours, 6 coefficients                  42.0    294   0.0042   0.0027         100.0%
+ours, 8 coefficients                  56.0    392   0.0025   0.0015         100.0%
+ours, 16 coefficients                112.0    784   0.0004   0.0005         100.0%
+FAST                                  22.3    246   0.0032   0.0037         100.0%
+ALL PASS
+2026-12-17 21:53:00 skip, exists: artifacts/pi1_unit/gates/G1.json
+gates: G1 reconstruction error=pass, G1 gripper direction kept=pass
+2026-12-17 21:53:00 PASSED artifacts/pi1_unit/gates/G1.json
+2026-12-17 21:53:00 skip, exists: artifacts/pi1_unit/gates/G2.json
+gates: G2a depth from our encoder=pass, G2b actions from our encoder=pass, G2c actions vs frozen DINOv2-small=pass
+2026-12-17 21:53:00 PASSED artifacts/pi1_unit/gates/G2.json
+2026-12-17 21:53:00 === r1: backbone + action expert
+2026-12-17 21:53:00 skip, exists: /media/skr/storage/checkpoints/pi1_unit/gate_r1/model.pt
+2026-12-17 21:53:00 skip, exists: artifacts/pi1_unit/gates/R_gate_r1.json
+gates: G3 backbone action tokens (teacher-forced)=pass, G4 plan exact match (generated)=pass, G4 motion: gripper command right=pass, G4 motion: target pixel error=pass, G5 flow actions, zero noise, generated text=pass, G5 original: one random flow sample=FAIL, G8 memory frames are used=FAIL
+2026-12-17 21:53:00 PASSED artifacts/pi1_unit/gates/R_gate_r1.json
+2026-12-17 21:53:00 === r2: + video
+2026-12-17 21:53:00 START train r2
+{"step": 1800, "sec": 647, "text": 0.2274, "act_tok": 2.5961, "vit_act": 0.5315, "depth": 0.0776, "act_flow": 0.4263, "video": 0.7712}
+{"step": 2000, "sec": 718, "text": 0.2232, "act_tok": 2.5856, "vit_act": 0.5198, "depth": 0.0747, "act_flow": 0.4279, "video": 0.7379}
+{"step": 2200, "sec": 788, "text": 0.2168, "act_tok": 2.5608, "vit_act": 0.5054, "depth": 0.0746, "act_flow": 0.4103, "video": 0.7095}
+{"step": 2400, "sec": 859, "text": 0.2129, "act_tok": 2.5384, "vit_act": 0.4859, "depth": 0.071, "act_flow": 0.3919, "video": 0.6813}
+{"step": 2600, "sec": 929, "text": 0.2118, "act_tok": 2.5239, "vit_act": 0.4739, "depth": 0.0684, "act_flow": 0.3822, "video": 0.657}
+{"step": 2800, "sec": 999, "text": 0.206, "act_tok": 2.5081, "vit_act": 0.4669, "depth": 0.066, "act_flow": 0.3768, "video": 0.6404}
+{"step": 3000, "sec": 1070, "text": 0.2044, "act_tok": 2.4931, "vit_act": 0.4578, "depth": 0.0639, "act_flow": 0.3703, "video": 0.6247}
+EVAL 3000 {'full': {'error': 0.5468, 'plan_accuracy': 0.9897}, 'no_reasoning': {'error': 0.6094}, 'oracle_text': {'error': 0.4483}}
+{"step": 3200, "sec": 1167, "text": 0.2021, "act_tok": 2.4778, "vit_act": 0.4492, "depth": 0.062, "act_flow": 0.3621, "video": 0.6175}
+{"step": 3400, "sec": 1238, "text": 0.196, "act_tok": 2.4776, "vit_act": 0.4458, "depth": 0.062, "act_flow": 0.3586, "video": 0.6068}
+{"step": 3600, "sec": 1308, "text": 0.1943, "act_tok": 2.4597, "vit_act": 0.4408, "depth": 0.0589, "act_flow": 0.3545, "video": 0.5973}
+{"step": 3800, "sec": 1379, "text": 0.192, "act_tok": 2.4419, "vit_act": 0.4281, "depth": 0.0578, "act_flow": 0.3397, "video": 0.5898}
+{"step": 4000, "sec": 1449, "text": 0.1885, "act_tok": 2.4222, "vit_act": 0.4269, "depth": 0.0568, "act_flow": 0.3404, "video": 0.5837}
+{"step": 4200, "sec": 1520, "text": 0.1841, "act_tok": 2.4082, "vit_act": 0.4231, "depth": 0.0557, "act_flow": 0.3364, "video": 0.5767}
+{"step": 4400, "sec": 1591, "text": 0.1825, "act_tok": 2.4122, "vit_act": 0.4175, "depth": 0.0532, "act_flow": 0.33, "video": 0.5765}
+{"step": 4600, "sec": 1661, "text": 0.1776, "act_tok": 2.4043, "vit_act": 0.4125, "depth": 0.0514, "act_flow": 0.3266, "video": 0.5699}
+{"step": 4800, "sec": 1732, "text": 0.1769, "act_tok": 2.3868, "vit_act": 0.4124, "depth": 0.0518, "act_flow": 0.3209, "video": 0.5691}
+{"step": 5000, "sec": 1802, "text": 0.1759, "act_tok": 2.389, "vit_act": 0.4053, "depth": 0.051, "act_flow": 0.3137, "video": 0.5656}
+{"step": 5200, "sec": 1873, "text": 0.1717, "act_tok": 2.3744, "vit_act": 0.4025, "depth": 0.0505, "act_flow": 0.3191, "video": 0.5614}
+{"step": 5400, "sec": 1943, "text": 0.1708, "act_tok": 2.3789, "vit_act": 0.402, "depth": 0.0495, "act_flow": 0.3096, "video": 0.5627}
+{"step": 5600, "sec": 2014, "text": 0.1697, "act_tok": 2.3737, "vit_act": 0.4012, "depth": 0.0499, "act_flow": 0.3121, "video": 0.5567}
+{"step": 5800, "sec": 2085, "text": 0.1684, "act_tok": 2.3626, "vit_act": 0.3991, "depth": 0.0498, "act_flow": 0.3125, "video": 0.5572}
+{"step": 6000, "sec": 2155, "text": 0.1666, "act_tok": 2.3672, "vit_act": 0.3988, "depth": 0.0495, "act_flow": 0.3106, "video": 0.556}
+EVAL 6000 {'full': {'error': 0.5157, 'plan_accuracy': 0.992}, 'no_reasoning': {'error': 0.5575}, 'oracle_text': {'error': 0.4198}}
+peak GB 18.0 seconds 2182
+2026-12-17 22:29:25 START gates r2
+PASS G3 backbone action tokens (teacher-forced): 0.2959 (mark: < blind baseline (0.6257))
+PASS G4 plan exact match (generated): 0.991 (mark: >= 0.8 and > stale-list baseline (0.918))
+PASS G4 motion: gripper command right: 0.908 (mark: >= 0.9)
+PASS G4 motion: target pixel error: 4.72 (mark: < 'gripper stays put' baseline (14.04 px))
+PASS G5 flow actions, zero noise, generated text: 0.3752 (mark: < tokens decoded from own tokens, generated text (0.4166) and < blind (0.6257))
+FAIL (informative) G5 original: one random flow sample: 0.5242 (mark: < G3 teacher-forced tokens (0.2959); replaced 2026-12-17, see GATES.md)
+PASS G6 future latents from the video branch: 0.6805 (mark: < copying the current frame (0.6977))
+PASS G6 video does not hurt actions (vs gate_r1): 0.3752 (mark: <= gate_r1 + 0.01 (0.3795))
+FAIL (informative) G8 memory frames are used: 0.0 (mark: plan accuracy drops when past frames are blanked)
+R_gate_r2: 7/7 blocking gates pass
+gates: G3 backbone action tokens (teacher-forced)=pass, G4 plan exact match (generated)=pass, G4 motion: gripper command right=pass, G4 motion: target pixel error=pass, G5 flow actions, zero noise, generated text=pass, G5 original: one random flow sample=FAIL, G6 future latents from the video branch=pass, G6 video does not hurt actions (vs gate_r1)=pass, G8 memory frames are used=FAIL
+2026-12-17 22:31:05 PASSED artifacts/pi1_unit/gates/R_gate_r2.json
+2026-12-17 22:31:05 === record attempts with r2
+2026-12-17 22:31:05 START record collect
+		<OpenGL._opaque.EGLDisplay_pointer object at 0x731c70e6c5f0>,
+		<OpenGL._opaque.EGLSurface_pointer object at 0x731c88d27890>,
+		<OpenGL._opaque.EGLSurface_pointer object at 0x731c88d27890>,
+		<OpenGL._opaque.EGLContext_pointer object at 0x731c88d27800>,
+	),
+	result = 0
+)
+Exception ignored in: <function EGLGLContext.__del__ at 0x731cee3a5300>
+Traceback (most recent call last):
+    self.free()
+    EGL.eglMakeCurrent(EGL_DISPLAY, EGL.EGL_NO_SURFACE, EGL.EGL_NO_SURFACE, EGL.EGL_NO_CONTEXT)
+  File "/media/skr/storage/envs/pi07-lerobot/lib/python3.11/site-packages/OpenGL/error.py", line 230, in glCheckError
+    raise self._errorClass(
+OpenGL.raw.EGL._errors.EGLError: EGLError(
+	err = EGL_NOT_INITIALIZED,
+	baseOperation = eglMakeCurrent,
+	cArguments = (
+		<OpenGL._opaque.EGLDisplay_pointer object at 0x731c70e6c5f0>,
+		<OpenGL._opaque.EGLSurface_pointer object at 0x731c88d27890>,
+		<OpenGL._opaque.EGLSurface_pointer object at 0x731c88d27890>,
+		<OpenGL._opaque.EGLContext_pointer object at 0x731c88d27800>,
+	),
+	result = 0
+)
+recorded 68524 frames in /media/skr/storage/datasets/pi1_unit/rollouts/collect_r2
+2026-12-17 22:43:04 START targets collect
+main 68524
+wrist 68524
+2026-12-17 22:57:19 START record valuecheck
+		<OpenGL._opaque.EGLDisplay_pointer object at 0x79677af785f0>,
+		<OpenGL._opaque.EGLSurface_pointer object at 0x796794137890>,
+		<OpenGL._opaque.EGLSurface_pointer object at 0x796794137890>,
+		<OpenGL._opaque.EGLContext_pointer object at 0x796794137800>,
+	),
+	result = 0
+)
+Exception ignored in: <function EGLGLContext.__del__ at 0x7967f83ad300>
+Traceback (most recent call last):
+    self.free()
+    EGL.eglMakeCurrent(EGL_DISPLAY, EGL.EGL_NO_SURFACE, EGL.EGL_NO_SURFACE, EGL.EGL_NO_CONTEXT)
+  File "/media/skr/storage/envs/pi07-lerobot/lib/python3.11/site-packages/OpenGL/error.py", line 230, in glCheckError
+    raise self._errorClass(
+OpenGL.raw.EGL._errors.EGLError: EGLError(
+	err = EGL_NOT_INITIALIZED,
+	baseOperation = eglMakeCurrent,
+	cArguments = (
+		<OpenGL._opaque.EGLDisplay_pointer object at 0x79677af785f0>,
+		<OpenGL._opaque.EGLSurface_pointer object at 0x796794137890>,
+		<OpenGL._opaque.EGLSurface_pointer object at 0x796794137890>,
+		<OpenGL._opaque.EGLContext_pointer object at 0x796794137800>,
+	),
+	result = 0
+)
+recorded 22823 frames in /media/skr/storage/datasets/pi1_unit/rollouts/valuecheck_r2
+2026-12-17 23:01:10 START targets valuecheck
+main 22823
+wrist 22823
+2026-12-17 23:03:50 === r3: + value
+2026-12-17 23:03:50 START train r3
+{"step": 1800, "sec": 742, "text": 0.2574, "act_tok": 2.6957, "vit_act": 0.5166, "depth": 0.0833, "act_flow": 0.4343, "video": 0.7759, "V": 3.2516, "Q": 3.2259}
+{"step": 2000, "sec": 822, "text": 0.254, "act_tok": 2.6847, "vit_act": 0.5094, "depth": 0.0819, "act_flow": 0.4319, "video": 0.7442, "V": 3.1807, "Q": 3.1503}
+{"step": 2200, "sec": 902, "text": 0.2465, "act_tok": 2.6694, "vit_act": 0.4961, "depth": 0.0805, "act_flow": 0.4151, "video": 0.715, "V": 3.0494, "Q": 3.0217}
+{"step": 2400, "sec": 983, "text": 0.2433, "act_tok": 2.6427, "vit_act": 0.4807, "depth": 0.0773, "act_flow": 0.4045, "video": 0.6899, "V": 2.9376, "Q": 2.9077}
+{"step": 2600, "sec": 1064, "text": 0.2404, "act_tok": 2.6349, "vit_act": 0.4718, "depth": 0.0757, "act_flow": 0.3957, "video": 0.6682, "V": 3.0011, "Q": 2.9736}
+{"step": 2800, "sec": 1145, "text": 0.2364, "act_tok": 2.6258, "vit_act": 0.4658, "depth": 0.0734, "act_flow": 0.3909, "video": 0.6501, "V": 2.8252, "Q": 2.7865}
+{"step": 3000, "sec": 1225, "text": 0.2299, "act_tok": 2.6103, "vit_act": 0.4584, "depth": 0.0718, "act_flow": 0.3874, "video": 0.6344, "V": 2.833, "Q": 2.796}
+EVAL 3000 {'full': {'error': 0.5629, 'plan_accuracy': 0.9897}, 'no_reasoning': {'error': 0.6144}, 'oracle_text': {'error': 0.4619}, 'q0': {'error': 0.5599, 'plan_accuracy': 0.9897}}
+{"step": 3200, "sec": 1352, "text": 0.229, "act_tok": 2.5851, "vit_act": 0.4433, "depth": 0.0692, "act_flow": 0.3699, "video": 0.6265, "V": 2.8026, "Q": 2.7677}
+{"step": 3400, "sec": 1433, "text": 0.2229, "act_tok": 2.5787, "vit_act": 0.4382, "depth": 0.0671, "act_flow": 0.3713, "video": 0.618, "V": 2.7702, "Q": 2.7275}
+{"step": 3600, "sec": 1514, "text": 0.2202, "act_tok": 2.5857, "vit_act": 0.4353, "depth": 0.0656, "act_flow": 0.3629, "video": 0.6087, "V": 2.6662, "Q": 2.6278}
+{"step": 3800, "sec": 1595, "text": 0.2174, "act_tok": 2.5699, "vit_act": 0.4315, "depth": 0.0649, "act_flow": 0.3545, "video": 0.6047, "V": 2.6159, "Q": 2.5752}
+{"step": 4000, "sec": 1676, "text": 0.2112, "act_tok": 2.5588, "vit_act": 0.4229, "depth": 0.0618, "act_flow": 0.352, "video": 0.5967, "V": 2.5843, "Q": 2.534}
+{"step": 4200, "sec": 1756, "text": 0.2066, "act_tok": 2.5288, "vit_act": 0.4157, "depth": 0.0623, "act_flow": 0.346, "video": 0.5924, "V": 2.5301, "Q": 2.4818}
+{"step": 4400, "sec": 1840, "text": 0.2056, "act_tok": 2.5424, "vit_act": 0.4114, "depth": 0.0595, "act_flow": 0.3426, "video": 0.5869, "V": 2.5071, "Q": 2.459}
+{"step": 4600, "sec": 1925, "text": 0.205, "act_tok": 2.544, "vit_act": 0.4104, "depth": 0.06, "act_flow": 0.3373, "video": 0.5826, "V": 2.4752, "Q": 2.432}
+{"step": 4800, "sec": 2009, "text": 0.1977, "act_tok": 2.5336, "vit_act": 0.4024, "depth": 0.0569, "act_flow": 0.3377, "video": 0.5807, "V": 2.4605, "Q": 2.4139}
+{"step": 5000, "sec": 2094, "text": 0.194, "act_tok": 2.5242, "vit_act": 0.4036, "depth": 0.0566, "act_flow": 0.3377, "video": 0.5794, "V": 2.437, "Q": 2.3882}
+{"step": 5200, "sec": 2181, "text": 0.1931, "act_tok": 2.5139, "vit_act": 0.3964, "depth": 0.0561, "act_flow": 0.3274, "video": 0.5762, "V": 2.4209, "Q": 2.3706}
+{"step": 5400, "sec": 2269, "text": 0.1896, "act_tok": 2.5217, "vit_act": 0.4011, "depth": 0.0565, "act_flow": 0.335, "video": 0.5767, "V": 2.3686, "Q": 2.3111}
+{"step": 5600, "sec": 2359, "text": 0.1879, "act_tok": 2.5084, "vit_act": 0.3956, "depth": 0.0552, "act_flow": 0.3305, "video": 0.57, "V": 2.3771, "Q": 2.3275}
+{"step": 5800, "sec": 2458, "text": 0.1864, "act_tok": 2.5023, "vit_act": 0.3981, "depth": 0.0541, "act_flow": 0.3333, "video": 0.569, "V": 2.3606, "Q": 2.3059}
+{"step": 6000, "sec": 2549, "text": 0.1884, "act_tok": 2.5042, "vit_act": 0.3928, "depth": 0.0548, "act_flow": 0.3287, "video": 0.5684, "V": 2.3362, "Q": 2.2834}
+EVAL 6000 {'full': {'error': 0.5153, 'plan_accuracy': 0.9932}, 'no_reasoning': {'error': 0.5538}, 'oracle_text': {'error': 0.4189}, 'q0': {'error': 0.5173, 'plan_accuracy': 0.9932}}
+peak GB 18.6 seconds 2596
+2026-12-17 23:47:12 START G7
+896 success frames, 4810 failure frames, 50 episodes
+PASS G7 V separates successful from failed episodes (AUC): 0.795 (mark: >= 0.75)
+PASS G7 V rises along successful episodes: 0.182 (mark: > 0)
+G7_gate_r3: 2/2 blocking gates pass
+gates: G7 V separates successful from failed episodes (AUC)=pass, G7 V rises along successful episodes=pass
+2026-12-17 23:47:34 PASSED artifacts/pi1_unit/gates/G7_gate_r3.json
+2026-12-17 23:47:34 === ASSEMBLED: full model
+2026-12-17 23:47:34 START train full
+Traceback (most recent call last):
+  File "/home/skr/Downloads/pi_07/pi07_code/pi1_unit/train.py", line 76, in <module>
+    p.add_argument("--rollouts", default=""); p.add_argument("--rollout-frac", type=float, default=.3); p.add_argument("--eval-every", type=int, default=4000); p.add_argument("--value-warmup", type=int, default=3000); p.add_argument("--workers", type=int, default=8); p.add_argument("--vit-init", default=""); p.add_argument("--base", default="text", choices=["text", "vlm"]); main(p.parse_args())
+                                                                                                                                                                                                                                                                                                                                                                                         ^^^^^^^^^^^^^^^^^^^^
+  File "/home/skr/Downloads/pi_07/pi07_code/pi1_unit/train.py", line 49, in main
+    opt = torch.optim.AdamW([dict(params=lm, lr=1e-4), dict(params=rest, lr=3e-4)], betas=(.9, .95), weight_decay=1e-4, fused=True)
+                                                                   ^^^^
+NameError: name 'rest' is not defined
+2026-12-17 23:47:37 CRASH (exit 1), stopping

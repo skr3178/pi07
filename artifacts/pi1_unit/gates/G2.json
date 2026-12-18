@@ -1,0 +1,27 @@
+{
+ "G2a depth from our encoder": {
+  "value": 0.0393,
+  "mark": "<= 0.5 x predicting zero (0.4478)",
+  "passed": true,
+  "blocking": true
+ },
+ "G2b actions from our encoder": {
+  "value": 0.376,
+  "mark": "< blind baseline, state + task id (0.6257)",
+  "passed": true,
+  "blocking": true
+ },
+ "G2c actions vs frozen DINOv2-small": {
+  "value": 0.376,
+  "mark": "<= 1.1 x DINOv2 probe (0.3623)",
+  "passed": true,
+  "blocking": false
+ },
+ "_baselines": {
+  "vit": 0.37600019574165344,
+  "blind": 0.6256715059280396,
+  "dino": 0.3622860014438629,
+  "depth": 0.03934319689869881,
+  "depth0": 0.4477798640727997
+ }
+}

@@ -1,0 +1,66 @@
+2026-12-18 06:20:45 === stage 2: seven vision goals
+2026-12-18 06:20:45 START vision7 prep
+2026-12-18 06:20:49 START vision7 train + G2+
+250 {'act': 0.665, 'depth': 0.269, 'normal': 0.143, 'seg': 1.781, 'box': 0.317, 'kpt': 3.825, 'caption': 20.968, 'contrastive': 5.66} 47s
+500 {'act': 0.622, 'depth': 0.101, 'normal': 0.084, 'seg': 1.412, 'box': 0.24, 'kpt': 3.399, 'caption': 6.815, 'contrastive': 5.11} 82s
+750 {'act': 0.562, 'depth': 0.086, 'normal': 0.078, 'seg': 1.304, 'box': 0.222, 'kpt': 3.278, 'caption': 5.27, 'contrastive': 4.796} 115s
+1000 {'act': 0.508, 'depth': 0.077, 'normal': 0.074, 'seg': 1.233, 'box': 0.209, 'kpt': 3.195, 'caption': 4.681, 'contrastive': 4.568} 148s
+1250 {'act': 0.473, 'depth': 0.071, 'normal': 0.069, 'seg': 1.178, 'box': 0.201, 'kpt': 3.143, 'caption': 4.332, 'contrastive': 4.417} 180s
+1500 {'act': 0.451, 'depth': 0.067, 'normal': 0.068, 'seg': 1.147, 'box': 0.195, 'kpt': 3.097, 'caption': 4.137, 'contrastive': 4.31} 212s
+1750 {'act': 0.436, 'depth': 0.063, 'normal': 0.067, 'seg': 1.121, 'box': 0.191, 'kpt': 3.055, 'caption': 3.975, 'contrastive': 4.212} 244s
+2000 {'act': 0.426, 'depth': 0.061, 'normal': 0.065, 'seg': 1.091, 'box': 0.187, 'kpt': 3.024, 'caption': 3.852, 'contrastive': 4.114} 276s
+2250 {'act': 0.414, 'depth': 0.059, 'normal': 0.063, 'seg': 1.058, 'box': 0.183, 'kpt': 2.989, 'caption': 3.756, 'contrastive': 4.047} 308s
+2500 {'act': 0.405, 'depth': 0.057, 'normal': 0.063, 'seg': 1.04, 'box': 0.18, 'kpt': 2.962, 'caption': 3.694, 'contrastive': 3.957} 340s
+2750 {'act': 0.398, 'depth': 0.055, 'normal': 0.061, 'seg': 1.024, 'box': 0.176, 'kpt': 2.937, 'caption': 3.617, 'contrastive': 3.893} 372s
+3000 {'act': 0.391, 'depth': 0.053, 'normal': 0.059, 'seg': 1.007, 'box': 0.175, 'kpt': 2.908, 'caption': 3.55, 'contrastive': 3.842} 404s
+PASS G2+a depth: 0.0508 (mark: <= 0.5 x predicting zero (0.4478))
+PASS G2+b actions vs blind: 0.3738 (mark: < blind (0.6257))
+PASS (informative) G2+c actions vs 2-goal encoder (G2): 0.3738 (mark: <= 1.05 x G2 encoder (0.3760))
+PASS G2+d normals, mean angle error (deg): 8.48 (mark: < average-normal baseline (16.66))
+PASS G2+e COCO segmentation pixel accuracy: 0.728 (mark: > all-background (0.670))
+PASS G2+f COCO box-centre class accuracy: 0.423 (mark: > most common class (0.294))
+PASS G2+g COCO keypoint cell accuracy: 0.207 (mark: > 1/64 chance x 5 (0.078))
+PASS G2+h COCO caption perplexity: 35.3 (mark: < word-frequency baseline (893.8))
+PASS G2+i COCO caption->image retrieval R@1 (1000): 0.069 (mark: > 10 x chance (0.010))
+G2plus: 8/8 blocking gates pass
+gates: G2+a depth=pass, G2+b actions vs blind=pass, G2+c actions vs 2-goal encoder (G2)=pass, G2+d normals, mean angle error (deg)=pass, G2+e COCO segmentation pixel accuracy=pass, G2+f COCO box-centre class accuracy=pass, G2+g COCO keypoint cell accuracy=pass, G2+h COCO caption perplexity=pass, G2+i COCO caption->image retrieval R@1 (1000)=pass
+2026-12-18 06:27:42 PASSED artifacts/pi1_unit/gates/G2plus.json
+2026-12-18 06:27:42 START train full_vit7
+{"step": 15800, "sec": 6315, "text": 0.1437, "act_tok": 2.1716, "vit_act": 0.3178, "depth": 0.0322, "act_flow": 0.2829, "video": 0.4471, "V": 1.9542, "Q": 1.9009}
+{"step": 16000, "sec": 6393, "text": 0.1428, "act_tok": 2.1701, "vit_act": 0.3131, "depth": 0.0313, "act_flow": 0.2756, "video": 0.4471, "V": 1.9723, "Q": 1.9221}
+EVAL 16000 {'full': {'error': 0.47, 'plan_accuracy': 0.9874}, 'no_reasoning': {'error': 0.4859}, 'oracle_text': {'error': 0.3863}, 'q0': {'error': 0.4672, 'plan_accuracy': 0.9874}}
+{"step": 16200, "sec": 6517, "text": 0.1414, "act_tok": 2.1749, "vit_act": 0.3156, "depth": 0.0306, "act_flow": 0.2775, "video": 0.4482, "V": 1.9892, "Q": 1.9414}
+{"step": 16400, "sec": 6596, "text": 0.1413, "act_tok": 2.1608, "vit_act": 0.3167, "depth": 0.0312, "act_flow": 0.2806, "video": 0.448, "V": 1.9803, "Q": 1.9217}
+{"step": 16600, "sec": 6674, "text": 0.1404, "act_tok": 2.1616, "vit_act": 0.3128, "depth": 0.0314, "act_flow": 0.2762, "video": 0.4485, "V": 1.9665, "Q": 1.9107}
+{"step": 16800, "sec": 6753, "text": 0.14, "act_tok": 2.1797, "vit_act": 0.3159, "depth": 0.0312, "act_flow": 0.2825, "video": 0.4473, "V": 1.9279, "Q": 1.8729}
+{"step": 17000, "sec": 6832, "text": 0.1386, "act_tok": 2.1551, "vit_act": 0.3114, "depth": 0.032, "act_flow": 0.2768, "video": 0.4458, "V": 1.9309, "Q": 1.8781}
+{"step": 17200, "sec": 6910, "text": 0.1385, "act_tok": 2.1594, "vit_act": 0.3156, "depth": 0.0312, "act_flow": 0.2791, "video": 0.4435, "V": 1.9322, "Q": 1.8854}
+{"step": 17400, "sec": 6989, "text": 0.1378, "act_tok": 2.1393, "vit_act": 0.3121, "depth": 0.0308, "act_flow": 0.2752, "video": 0.4451, "V": 1.938, "Q": 1.8828}
+{"step": 17600, "sec": 7068, "text": 0.1364, "act_tok": 2.1499, "vit_act": 0.3137, "depth": 0.0308, "act_flow": 0.2799, "video": 0.4459, "V": 1.9634, "Q": 1.9041}
+{"step": 17800, "sec": 7147, "text": 0.1365, "act_tok": 2.1478, "vit_act": 0.3118, "depth": 0.0306, "act_flow": 0.2716, "video": 0.4458, "V": 1.97, "Q": 1.9135}
+{"step": 18000, "sec": 7225, "text": 0.1376, "act_tok": 2.135, "vit_act": 0.3112, "depth": 0.0309, "act_flow": 0.2735, "video": 0.4454, "V": 1.9695, "Q": 1.9049}
+{"step": 18200, "sec": 7304, "text": 0.1355, "act_tok": 2.1594, "vit_act": 0.3148, "depth": 0.0306, "act_flow": 0.2752, "video": 0.4448, "V": 1.9826, "Q": 1.9287}
+{"step": 18400, "sec": 7383, "text": 0.1358, "act_tok": 2.1507, "vit_act": 0.3136, "depth": 0.0306, "act_flow": 0.274, "video": 0.4435, "V": 1.9748, "Q": 1.9171}
+{"step": 18600, "sec": 7461, "text": 0.1333, "act_tok": 2.1224, "vit_act": 0.3144, "depth": 0.0303, "act_flow": 0.2719, "video": 0.4421, "V": 1.947, "Q": 1.888}
+{"step": 18800, "sec": 7540, "text": 0.1341, "act_tok": 2.1291, "vit_act": 0.3113, "depth": 0.0307, "act_flow": 0.2738, "video": 0.4423, "V": 1.9573, "Q": 1.9042}
+{"step": 19000, "sec": 7619, "text": 0.1325, "act_tok": 2.1173, "vit_act": 0.3127, "depth": 0.0306, "act_flow": 0.2702, "video": 0.4417, "V": 1.9355, "Q": 1.8756}
+{"step": 19200, "sec": 7697, "text": 0.1343, "act_tok": 2.126, "vit_act": 0.3077, "depth": 0.0297, "act_flow": 0.2705, "video": 0.4404, "V": 1.9527, "Q": 1.9017}
+{"step": 19400, "sec": 7776, "text": 0.1304, "act_tok": 2.1138, "vit_act": 0.309, "depth": 0.0302, "act_flow": 0.2736, "video": 0.4444, "V": 1.9269, "Q": 1.8704}
+{"step": 19600, "sec": 7855, "text": 0.1316, "act_tok": 2.1281, "vit_act": 0.3108, "depth": 0.0303, "act_flow": 0.2731, "video": 0.4422, "V": 1.9433, "Q": 1.8862}
+{"step": 19800, "sec": 7934, "text": 0.1321, "act_tok": 2.1186, "vit_act": 0.3112, "depth": 0.0297, "act_flow": 0.2741, "video": 0.4422, "V": 1.9663, "Q": 1.9072}
+{"step": 20000, "sec": 8013, "text": 0.1322, "act_tok": 2.1272, "vit_act": 0.3114, "depth": 0.0307, "act_flow": 0.2722, "video": 0.4408, "V": 1.9408, "Q": 1.8886}
+EVAL 20000 {'full': {'error': 0.4733, 'plan_accuracy': 0.984}, 'no_reasoning': {'error': 0.4823}, 'oracle_text': {'error': 0.3819}, 'q0': {'error': 0.472, 'plan_accuracy': 0.9852}}
+peak GB 19.0 seconds 8058
+2026-12-18 08:42:05 START offline full_vit7
+PASS G3 backbone action tokens (teacher-forced): 0.2799 (mark: < blind baseline (0.6257))
+FAIL G4 plan exact match (generated): 0.872 (mark: >= 0.8 and > stale-list baseline (0.918))
+FAIL G4 motion: gripper command right: 0.879 (mark: >= 0.9)
+PASS G4 motion: target pixel error: 8.72 (mark: < 'gripper stays put' baseline (14.04 px))
+PASS G5 flow actions, zero noise, generated text: 0.3656 (mark: < tokens decoded from own tokens, generated text (0.4323) and < blind (0.6257))
+FAIL (informative) G5 original: one random flow sample: 0.4787 (mark: < G3 teacher-forced tokens (0.2799); replaced 2026-12-17, see GATES.md)
+PASS G6 future latents from the video branch: 0.5606 (mark: < copying the current frame (0.6977))
+PASS G6 video does not hurt actions (vs gate_r2): 0.3656 (mark: <= gate_r2 + 0.01 (0.3752))
+PASS (informative) G8 memory frames are used: 0.193 (mark: plan accuracy drops when past frames are blanked)
+R_full_vit7: 5/7 blocking gates pass
+gates: G3 backbone action tokens (teacher-forced)=pass, G4 plan exact match (generated)=FAIL, G4 motion: gripper command right=FAIL, G4 motion: target pixel error=pass, G5 flow actions, zero noise, generated text=pass, G5 original: one random flow sample=FAIL, G6 future latents from the video branch=pass, G6 video does not hurt actions (vs gate_r2)=pass, G8 memory frames are used=pass
+2026-12-18 08:43:52 BLOCKING GATE FAILED in artifacts/pi1_unit/gates/R_full_vit7.json, stopping
