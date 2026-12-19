@@ -1,5 +1,5 @@
 """Train the unit π1. --off removes elements for ablations: video, value, depth."""
-import argparse, copy, json, math, os, time
+import argparse, copy, json, math, os, subprocess, time
 os.environ["TOKENIZERS_PARALLELISM"] = "false"
 from pathlib import Path
 import numpy as np, torch
@@ -40,6 +40,47 @@ def evaluate(model, data, modes, bs=96):
     model.train(); return out
 
 
+def accumulate(model, b, use, k):
+    """One batch's gradients in k pieces, to fit memory. Each piece takes matching slices of both halves, so every state stays paired with its episode
+    one chunk later. Losses that average over tokens or valid steps are weighted by the piece's share of them, the rest by 1/k: the sum is the one-piece loss."""
+    n = len(b["state"]); h = n // 2; q = h // k; assert n == 2 * h and h == k * q, "half the batch must divide by --accum"; L = {}; sg = b["seg"]; steps = b["valid"].flatten(1).sum(1)
+    count = dict(text=((sg == 3) | (sg == 4)).sum(1), act_tok=(sg == 5).sum(1), vit_act=steps, act_flow=steps)
+    for c in range(k):
+        j = torch.cat([torch.arange(c * q, (c + 1) * q), h + torch.arange(c * q, (c + 1) * q)]).to(D); w = {key: v[j].sum() / v.sum().clamp(min=1) for key, v in count.items()}
+        with torch.autocast(D, torch.bfloat16): l = model.losses({key: v[j] for key, v in b.items()}, use)
+        l = {key: v if key[0] == "_" else v * w.get(key, 1 / k) for key, v in l.items()}; sum(W[key] * v for key, v in l.items() if key[0] != "_").backward()
+        for key, v in l.items():
+            if key[0] == "_": L.setdefault(key, torch.empty(n, dtype=v.dtype, device=D))[j] = v          # per-sample values back in batch order
+            else: L[key] = L.get(key, 0) + v.detach()
+    return L
+
+
+def others_on_gpu():
+    """Process ids of other programs computing on the GPU. Ours: a command line containing pi1_unit/, its own or an ancestor's."""
+    try: pids = subprocess.run(["nvidia-smi", "--query-compute-apps=pid", "--format=csv,noheader"], capture_output=True, text=True, timeout=60).stdout.split()
+    except Exception: return []
+    def ours(p):
+        while p not in ("0", "1"):
+            try: cmd, st = Path(f"/proc/{p}/cmdline").read_bytes(), Path(f"/proc/{p}/status").read_text()
+            except OSError: return True                                                                   # already gone
+            if b"pi1_unit/" in cmd: return True
+            p = next((l.split()[1] for l in st.splitlines() if l.startswith("PPid:")), "0")
+        return False
+    return [p for p in pids if p.isdigit() and not ours(p)]
+
+
+def yield_gpu(models, opt):
+    """While another program computes on the GPU, keep our weights and optimizer state in CPU memory so it has the whole GPU; then carry on."""
+    who = others_on_gpu()
+    if not who: return
+    def move(dev):
+        for m in models: m.to(dev)
+        for st in opt.state.values(): st.update({k: v.to(dev) for k, v in st.items() if torch.is_tensor(v)})
+    t = time.time(); print("paused: another program computes on the GPU, pid", *who, flush=True); move("cpu"); torch.cuda.empty_cache()
+    while others_on_gpu(): time.sleep(30)
+    move(D); print("resumed after", round(time.time() - t), "s", flush=True)
+
+
 def main(a):
     torch.manual_seed(a.seed); torch.backends.cuda.matmul.allow_tf32 = True; off = set(filter(None, a.off.split(","))); use = tuple({"video", "value", "depth"} - off); data = Data([r for r in a.rollouts.split(",") if r], batch_frac=a.rollout_frac)
     for st in data.stores: st.u = torch.from_numpy(st.u).share_memory_().numpy()                      # loader processes read the live quantile table
@@ -50,10 +91,15 @@ def main(a):
     sched = torch.optim.lr_scheduler.LambdaLR(opt, lambda i: min(1, (i + 1) / 500) * (.05 + .95 * .5 * (1 + math.cos(math.pi * min(1, i / a.steps)))))
     out, ck = OUT / a.name, CKPT / a.name; out.mkdir(parents=True, exist_ok=True); ck.mkdir(parents=True, exist_ok=True); rep = dict(args=vars(a), heldout=data.heldout, train=[], eval=[]); t0 = time.time(); run = {}
     modes = {"full": dict(q=90 if "value" in use else None), "no_reasoning": dict(q=90 if "value" in use else None, reason="none"), "oracle_text": dict(q=90 if "value" in use else None, reason="oracle")} | ({"q0": dict(q=0)} if "value" in use else {})
+    last = 0.
     for i, (b, where) in enumerate(DataLoader(Stream(data, a.batch, a.seed), batch_size=None, num_workers=a.workers, pin_memory=True, prefetch_factor=4), 1):
+        if a.yield_gpu and time.time() - last > 2: yield_gpu([model, ema], opt); last = time.time()
         b = {k: v.to(D, non_blocking=True) for k, v in b.items()}
-        with torch.autocast(D, torch.bfloat16): L = model.losses(b, use)
-        sum(W[k] * v for k, v in L.items() if k[0] != "_").backward(); gn = torch.nn.utils.clip_grad_norm_(model.parameters(), 1.); opt.step(); opt.zero_grad(set_to_none=True); sched.step()
+        if a.accum > 1: L = accumulate(model, b, use, a.accum)
+        else:
+            with torch.autocast(D, torch.bfloat16): L = model.losses(b, use)
+            sum(W[k] * v for k, v in L.items() if k[0] != "_").backward()
+        gn = torch.nn.utils.clip_grad_norm_(model.parameters(), 1.); opt.step(); opt.zero_grad(set_to_none=True); sched.step()
         with torch.no_grad(): m = min(.999, i / (i + 10)); torch._foreach_lerp_(list(ema.parameters()), list(model.parameters()), 1 - m)
         if "value" in use and i > a.value_warmup:
             u, j = L["_u"].float().cpu().numpy(), 0
@@ -64,7 +110,7 @@ def main(a):
             row = {"step": i, "sec": round(time.time() - t0), **{k: round(float(v) / 200, 4) for k, v in run.items()}}; run = {}; rep["train"].append(row); print(json.dumps(row), flush=True)
             if not all(map(math.isfinite, row.values())): raise RuntimeError("loss is not finite")
         if i % a.eval_every == 0 or i == a.steps:
-            with torch.random.fork_rng(["cuda"]): e = evaluate(ema, data, copy.deepcopy(modes))
+            with torch.random.fork_rng(["cuda"]): e = evaluate(ema, data, copy.deepcopy(modes), 96 // a.accum)
             rep["eval"].append({"step": i, **e}); print("EVAL", i, {k: {q: round(w, 4) for q, w in v.items() if q != "per_frame"} for k, v in e.items()}, flush=True); (out / "report.json").write_text(json.dumps(rep))
             torch.save(dict(model={k: v.half() if v.is_floating_point() and not k.startswith(("dct", "act_", "state_mean", "state_std", "lat_", "support")) else v for k, v in ema.state_dict().items()}, stats=data.stats, args=vars(a), step=i), ck / ("model.pt" if i == a.steps else f"step{i}.pt"))
         if i >= a.steps: break
@@ -73,4 +119,6 @@ def main(a):
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser(); p.add_argument("--name", required=True); p.add_argument("--steps", type=int, default=20000); p.add_argument("--batch", type=int, default=32); p.add_argument("--seed", type=int, default=0); p.add_argument("--off", default="")
-    p.add_argument("--rollouts", default=""); p.add_argument("--rollout-frac", type=float, default=.3); p.add_argument("--eval-every", type=int, default=4000); p.add_argument("--value-warmup", type=int, default=3000); p.add_argument("--workers", type=int, default=8); p.add_argument("--vit-init", default=""); p.add_argument("--base", default="text", choices=["text", "vlm"]); main(p.parse_args())
+    p.add_argument("--rollouts", default=""); p.add_argument("--rollout-frac", type=float, default=.3); p.add_argument("--eval-every", type=int, default=4000); p.add_argument("--value-warmup", type=int, default=3000); p.add_argument("--workers", type=int, default=8); p.add_argument("--vit-init", default=""); p.add_argument("--base", default="text", choices=["text", "vlm"])
+    p.add_argument("--accum", type=int, default=1, help="split each batch into this many pieces (memory); 1 = one piece")
+    p.add_argument("--yield-gpu", action="store_true", help="pause, with the GPU memory freed, while another program computes on the GPU"); main(p.parse_args())

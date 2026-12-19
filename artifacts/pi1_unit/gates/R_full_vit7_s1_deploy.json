@@ -1,0 +1,56 @@
+{
+ "G3 backbone action tokens (teacher-forced)": {
+  "value": 0.2868,
+  "mark": "< blind baseline (0.6257)",
+  "passed": true,
+  "blocking": true
+ },
+ "G4 plan exact match (generated)": {
+  "value": 0.981,
+  "mark": ">= 0.8 and > stale-list baseline (0.918)",
+  "passed": true,
+  "blocking": true
+ },
+ "G4 motion: gripper command right": {
+  "value": 0.917,
+  "mark": ">= 0.9",
+  "passed": true,
+  "blocking": true
+ },
+ "G4 motion: target pixel error": {
+  "value": 4.39,
+  "mark": "< 'gripper stays put' baseline (14.04 px)",
+  "passed": true,
+  "blocking": true
+ },
+ "G5 flow actions, zero noise, generated text": {
+  "value": 0.3466,
+  "mark": "< tokens decoded from own tokens, generated text (0.4132) and < blind (0.6257)",
+  "passed": true,
+  "blocking": true
+ },
+ "G5 original: one random flow sample": {
+  "value": 0.4675,
+  "mark": "< G3 teacher-forced tokens (0.2868); replaced 2026-12-17, see GATES.md",
+  "passed": false,
+  "blocking": false
+ },
+ "G6 future latents from the video branch": {
+  "value": 0.5514,
+  "mark": "< copying the current frame (0.6977)",
+  "passed": true,
+  "blocking": true
+ },
+ "G6 video does not hurt actions (vs gate_r2)": {
+  "value": 0.3466,
+  "mark": "<= gate_r2 + 0.01 (0.3752)",
+  "passed": true,
+  "blocking": true
+ },
+ "G8 memory frames are used": {
+  "value": 0.17,
+  "mark": "plan accuracy drops when past frames are blanked",
+  "passed": true,
+  "blocking": false
+ }
+}

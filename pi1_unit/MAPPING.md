@@ -54,10 +54,10 @@ Total size: 8B for π1, 190M for ours.
 
 | Ablation | How we run it | Status |
 |---|---|---|
-| no video prediction | `train.py --off video` | run: +0.7 points (noise) |
+| no video prediction | `train.py --off video` | run with both encoders: +0.7 points (two-goal), −1.8 points (seven-goal); both within noise |
 | no reasoning | `rollout.py --reason 0` | run: −20.0 points (significant) |
 | no advantage | `rollout.py --q 0` | run: −1.4 points (noise) |
-| ready-made vision-language model as the base | SmolVLM2-256M, built on the same language model | code written; **not run** (out of memory locally, no cloud credit) |
+| ready-made vision-language model as the base | SmolVLM2-256M, built on the same language model | code written; fits locally with `--accum 8`; **not run yet** (stopped by the night suspend, 2026-12-18) |
 
 ## The three gaps that matter most
 

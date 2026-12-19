@@ -1,0 +1,25 @@
+Traceback (most recent call last):
+  File "/home/skr/Downloads/pi_07/pi07_code/pi1_unit/train.py", line 124, in <module>
+    p.add_argument("--yield-gpu", action="store_true", help="pause, with the GPU memory freed, while another program computes on the GPU"); main(p.parse_args())
+                                                                                                                                            ^^^^^^^^^^^^^^^^^^^^
+  File "/home/skr/Downloads/pi_07/pi07_code/pi1_unit/train.py", line 87, in main
+    model = Pi1Unit(data.stats, base=a.base).to(D)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/media/skr/storage/envs/pi07-lerobot/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1355, in to
+    return self._apply(convert)
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/media/skr/storage/envs/pi07-lerobot/lib/python3.11/site-packages/torch/nn/modules/module.py", line 915, in _apply
+    module._apply(fn)
+  File "/media/skr/storage/envs/pi07-lerobot/lib/python3.11/site-packages/torch/nn/modules/module.py", line 915, in _apply
+    module._apply(fn)
+  File "/media/skr/storage/envs/pi07-lerobot/lib/python3.11/site-packages/torch/nn/modules/module.py", line 915, in _apply
+    module._apply(fn)
+  File "/media/skr/storage/envs/pi07-lerobot/lib/python3.11/site-packages/torch/nn/modules/module.py", line 942, in _apply
+    param_applied = fn(param)
+                    ^^^^^^^^^
+  File "/media/skr/storage/envs/pi07-lerobot/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1341, in convert
+    return t.to(
+           ^^^^^
+  File "/media/skr/storage/envs/pi07-lerobot/lib/python3.11/site-packages/torch/cuda/__init__.py", line 372, in _lazy_init
+    torch._C._cuda_init()
+RuntimeError: CUDA unknown error - this may be due to an incorrectly set up environment, e.g. changing env variable CUDA_VISIBLE_DEVICES after program start. Setting the available devices to be zero.

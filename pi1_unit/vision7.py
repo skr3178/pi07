@@ -89,28 +89,33 @@ def caption_batch(caps, k, rng):
     return torch.tensor([x + [0] * (CL - len(x)) for x in ids], device=D)
 
 
-def train(steps, bs=128, cb=128):
+def train(steps, bs=128, cb=128, two=False):  # two: actions and depth only, same steps and robot batches (compute control)
     torch.manual_seed(0); rng = np.random.default_rng(0); data = Data(); st, tr = data.demo, data.train[0]
-    nidx = np.load(CACHE / "normals_every4_index.npy"); NRM = np.load(NORM, mmap_mode="r"); pos = {int(v): i for i, v in enumerate(nidx)}; tr_n = np.array([t for t in tr if t % 4 == 0])
-    C = {k: np.load(COCO / f"train/{k}.npy", mmap_mode="r") for k in ("images", "seg", "boxes", "kpts")}; caps = json.load(open(COCO / "train/captions.json")); CE = np.load(CAPE, mmap_mode="r"); CN = np.load(str(CAPE).replace(".npy", "_count.npy"))
-    good = np.flatnonzero(CN > 0); vit, h = ViT().to(D), Heads().to(D); opt = torch.optim.AdamW(list(vit.parameters()) + list(h.parameters()), 3e-4, weight_decay=1e-4)
+    if not two:
+     nidx = np.load(CACHE / "normals_every4_index.npy"); NRM = np.load(NORM, mmap_mode="r"); pos = {int(v): i for i, v in enumerate(nidx)}; tr_n = np.array([t for t in tr if t % 4 == 0])
+     C = {k: np.load(COCO / f"train/{k}.npy", mmap_mode="r") for k in ("images", "seg", "boxes", "kpts")}; caps = json.load(open(COCO / "train/captions.json")); CE = np.load(CAPE, mmap_mode="r"); CN = np.load(str(CAPE).replace(".npy", "_count.npy"))
+     good = np.flatnonzero(CN > 0)
+    vit, h = ViT().to(D), Heads().to(D); opt = torch.optim.AdamW(list(vit.parameters()) + list(h.parameters()), 3e-4, weight_decay=1e-4)
     take = lambda arr, t: torch.from_numpy(np.asarray(arr[np.sort(t)])[np.argsort(np.argsort(t))]).to(D)
     W = dict(act=.5, depth=.3, normal=.3, seg=.5, box=.5, kpt=.3, caption=.3, contrastive=.1); t0 = time.time(); run = {}
     for i in range(steps):
         t = rng.choice(tr, bs); a, valid = chunk(data, t); v = valid[..., None].float(); s = torch.from_numpy((st.m["state"][t] - data.stats["state_mean"]) / data.stats["state_std"]).float().to(D)
-        tn = rng.choice(tr_n, bs // 2); k = rng.choice(good, cb)
+        if not two: tn = rng.choice(tr_n, bs // 2); k = rng.choice(good, cb)
         with torch.autocast(D, torch.bfloat16):
-            f = vit(shift(torch.cat([take(st.img["main"], t), take(st.img["wrist"], t), take(st.img["main"], tn), take(st.img["wrist"], tn), take(C["images"], k)]).float()) / 127.5 - 1)
+            ims = [take(st.img["main"], t), take(st.img["wrist"], t)] + ([] if two else [take(st.img["main"], tn), take(st.img["wrist"], tn), take(C["images"], k)])
+            f = vit(shift(torch.cat(ims).float()) / 127.5 - 1)
             fm, fw, nm, nw, fc = f[:bs], f[bs:2 * bs], f[2 * bs:2 * bs + bs // 2], f[2 * bs + bs // 2:3 * bs], f[3 * bs:]
             L = {"act": ((vit.act(torch.cat([fm.mean(1), fw.mean(1), s], -1)).view(-1, H, ADIM).float() - a).abs() * v).sum() / v.sum() / ADIM}
             dep = lambda ff, y: F.smooth_l1_loss(vit.depth(ff).float(), y.view(len(y), 8, 2, 8, 2).permute(0, 1, 3, 2, 4).reshape(len(y), 64, 4).float())
             L["depth"] = (dep(fm, take(st.dep["main"], t)) + dep(fw, take(st.dep["wrist"], t))) / 2
-            nt = torch.from_numpy(np.stack([NRM[pos[int(x)]] for x in tn])).to(D).float().view(len(tn), 2, 8, 2, 8, 2, 3).permute(1, 0, 2, 4, 3, 5, 6).reshape(2, len(tn), 64, 12)
-            L["normal"] = sum((1 - F.cosine_similarity(h.normal(ff).float().view(-1, 64, 4, 3), y.view(-1, 64, 4, 3), dim=-1)).mean() for ff, y in ((nm, nt[0]), (nw, nt[1]))) / 2
-            L.update(coco_losses(h, fc, take(C["seg"], k), take(C["boxes"], k), take(C["kpts"], k), caption_batch(caps, k, rng), torch.from_numpy(np.stack([CE[j, rng.integers(CN[j])] for j in k])).to(D)))
+            if not two:
+              nt = torch.from_numpy(np.stack([NRM[pos[int(x)]] for x in tn])).to(D).float().view(len(tn), 2, 8, 2, 8, 2, 3).permute(1, 0, 2, 4, 3, 5, 6).reshape(2, len(tn), 64, 12)
+              L["normal"] = sum((1 - F.cosine_similarity(h.normal(ff).float().view(-1, 64, 4, 3), y.view(-1, 64, 4, 3), dim=-1)).mean() for ff, y in ((nm, nt[0]), (nw, nt[1]))) / 2
+              L.update(coco_losses(h, fc, take(C["seg"], k), take(C["boxes"], k), take(C["kpts"], k), caption_batch(caps, k, rng), torch.from_numpy(np.stack([CE[j, rng.integers(CN[j])] for j in k])).to(D)))
         loss = sum(W[n] * l for n, l in L.items()); loss.backward(); torch.nn.utils.clip_grad_norm_(list(vit.parameters()) + list(h.parameters()), 1.); opt.step(); opt.zero_grad()
         for n_, l in L.items(): run[n_] = run.get(n_, 0) + float(l)
         if (i + 1) % 250 == 0: print(i + 1, {n_: round(v_ / 250, 3) for n_, v_ in run.items()}, f"{time.time() - t0:.0f}s", flush=True); run = {}
+    if two: torch.save(vit.state_dict(), CKPT / "vit2x.pt"); return
     torch.save(vit.state_dict(), CKPT / "vit7.pt"); torch.save(h.state_dict(), CKPT / "vit7_heads.pt"); evaluate(vit, h, data)
 
 
@@ -157,5 +162,5 @@ def evaluate(vit, h, data):
 
 
 if __name__ == "__main__":
-    p = argparse.ArgumentParser(); p.add_argument("which", choices=["prep", "train"]); p.add_argument("--steps", type=int, default=3000); a = p.parse_args()
-    prep() if a.which == "prep" else train(a.steps)
+    p = argparse.ArgumentParser(); p.add_argument("which", choices=["prep", "train"]); p.add_argument("--steps", type=int, default=3000); p.add_argument("--two", action="store_true"); a = p.parse_args()
+    prep() if a.which == "prep" else train(a.steps, two=a.two)

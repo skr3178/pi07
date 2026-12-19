@@ -1,0 +1,123 @@
+2026-12-18 13:24:18 train full_vit7_novideo
+2026-12-18 17:01:15 trained full_vit7_novideo (exit 0)
+EVAL 20000 {'full': {'error': 0.463, 'plan_accuracy': 0.9817}, 'no_reasoning': {'error': 0.4782}, 'oracle_text': {'error': 0.3748}, 'q0': {'error': 0.4663, 'plan_accuracy': 0.9783}}
+peak GB 7.8 seconds 13013
+2026-12-18 17:01:16 START offline full_vit7_novideo
+PASS G3 backbone action tokens (teacher-forced): 0.2765 (mark: < blind baseline (0.6257))
+PASS G4 plan exact match (generated): 0.971 (mark: >= 0.8 and > stale-list baseline (0.918))
+PASS G4 motion: gripper command right: 0.921 (mark: >= 0.9)
+PASS G4 motion: target pixel error: 4.41 (mark: < 'gripper stays put' baseline (14.04 px))
+PASS G5 flow actions, zero noise, generated text: 0.3578 (mark: < tokens decoded from own tokens, generated text (0.4087) and < blind (0.6257))
+FAIL (informative) G5 original: one random flow sample: 0.4781 (mark: < G3 teacher-forced tokens (0.2765); replaced 2026-12-17, see GATES.md)
+PASS G6 video does not hurt actions (vs gate_r2): 0.3578 (mark: <= gate_r2 + 0.01 (0.3752))
+PASS (informative) G8 memory frames are used: 0.105 (mark: plan accuracy drops when past frames are blanked)
+R_full_vit7_novideo_deploy: 6/6 blocking gates pass
+2026-12-18 17:03:01 START sim test: full_vit7_novideo
+200/280 success 0.670 progress 0.777 720s
+220/280 success 0.668 progress 0.775 790s
+240/280 success 0.662 progress 0.769 860s
+260/280 success 0.665 progress 0.771 929s
+280/280 success 0.657 progress 0.762 1000s
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+2026-12-18 17:19:48 skip full_vit7_s1: not trained
+2026-12-18 17:19:48 skip full_vit2x: not trained
+2026-12-18 17:19:48 skip full_vlm: not trained
+| arm | episodes | success % (95% CI) | progress % | Δ success vs full_vit7_test (paired 95% CI) | plan steps without a plan |
+|---|---|---|---|---|---|
+| full_vit7_test | 280 | 67.5 (61.8–72.9) | 77.9 | – | 0% |
+| full_vit7_novideo_test | 280 | 65.7 (60.0–71.1) | 76.2 | -1.8 (-8.2 to +4.6) | 0% |
+2026-12-18 17:19:48 all tested
+2026-12-18 17:19:48 train full_vit7_s1
+2026-12-18 22:21:14 trained full_vit7_s1 (exit 0)
+EVAL 20000 {'full': {'error': 0.4484, 'plan_accuracy': 0.9852}, 'no_reasoning': {'error': 0.4709}, 'oracle_text': {'error': 0.371}, 'q0': {'error': 0.45, 'plan_accuracy': 0.9852}}
+peak GB 8.4 seconds 18077
+2026-12-18 22:21:14 START offline full_vit7_s1
+PASS G3 backbone action tokens (teacher-forced): 0.2868 (mark: < blind baseline (0.6257))
+PASS G4 plan exact match (generated): 0.981 (mark: >= 0.8 and > stale-list baseline (0.918))
+PASS G4 motion: gripper command right: 0.917 (mark: >= 0.9)
+PASS G4 motion: target pixel error: 4.39 (mark: < 'gripper stays put' baseline (14.04 px))
+PASS G5 flow actions, zero noise, generated text: 0.3466 (mark: < tokens decoded from own tokens, generated text (0.4132) and < blind (0.6257))
+FAIL (informative) G5 original: one random flow sample: 0.4675 (mark: < G3 teacher-forced tokens (0.2868); replaced 2026-12-17, see GATES.md)
+PASS G6 future latents from the video branch: 0.5514 (mark: < copying the current frame (0.6977))
+PASS G6 video does not hurt actions (vs gate_r2): 0.3466 (mark: <= gate_r2 + 0.01 (0.3752))
+PASS (informative) G8 memory frames are used: 0.17 (mark: plan accuracy drops when past frames are blanked)
+R_full_vit7_s1_deploy: 7/7 blocking gates pass
+2026-12-18 22:23:10 START sim test: full_vit7_s1
+200/280 success 0.660 progress 0.787 712s
+220/280 success 0.655 progress 0.780 782s
+240/280 success 0.667 progress 0.787 851s
+260/280 success 0.662 progress 0.784 920s
+280/280 success 0.664 progress 0.782 990s
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+2026-12-18 22:39:46 skip full_vit2x: not trained
+2026-12-18 22:39:46 skip full_vlm: not trained
+| arm | episodes | success % (95% CI) | progress % | Δ success vs full_vit7_test (paired 95% CI) | plan steps without a plan |
+|---|---|---|---|---|---|
+| full_vit7_test | 280 | 67.5 (61.8–72.9) | 77.9 | – | 0% |
+| full_vit7_novideo_test | 280 | 65.7 (60.0–71.1) | 76.2 | -1.8 (-8.2 to +4.6) | 0% |
+| full_vit7_s1_test | 280 | 66.4 (61.1–71.8) | 78.2 | -1.1 (-7.1 to +5.0) | 0% |
+2026-12-18 22:39:46 all tested
+2026-12-18 22:39:46 train full_vit2x
+pi1_unit/run_local_gaps.sh: line 15: 2832213 Aborted                 (core dumped) $PY pi1_unit/train.py --name $n --steps 20000 --rollouts collect_r2 --yield-gpu ${CMD[$n]} > $L/local_$n.log 2>&1
+2026-12-19 08:00:12 trained full_vit2x (exit 134)
+frame #27: <unknown function> + 0x40f4fd (0x56c6171eb4fd in /media/skr/storage/envs/pi07-lerobot/bin/python)
+
+2026-12-19 08:00:12 skip full_vit2x: not trained
+2026-12-19 08:00:12 skip full_vlm: not trained
+| arm | episodes | success % (95% CI) | progress % | Δ success vs full_vit7_test (paired 95% CI) | plan steps without a plan |
+|---|---|---|---|---|---|
+| full_vit7_test | 280 | 67.5 (61.8–72.9) | 77.9 | – | 0% |
+| full_vit7_novideo_test | 280 | 65.7 (60.0–71.1) | 76.2 | -1.8 (-8.2 to +4.6) | 0% |
+| full_vit7_s1_test | 280 | 66.4 (61.1–71.8) | 78.2 | -1.1 (-7.1 to +5.0) | 0% |
+2026-12-19 08:00:12 all tested
+2026-12-19 08:00:12 train full_vlm
+2026-12-19 08:00:19 trained full_vlm (exit 1)
+    torch._C._cuda_init()
+RuntimeError: CUDA unknown error - this may be due to an incorrectly set up environment, e.g. changing env variable CUDA_VISIBLE_DEVICES after program start. Setting the available devices to be zero.
+2026-12-19 08:00:19 skip full_vit2x: not trained
+2026-12-19 08:00:19 skip full_vlm: not trained
+| arm | episodes | success % (95% CI) | progress % | Δ success vs full_vit7_test (paired 95% CI) | plan steps without a plan |
+|---|---|---|---|---|---|
+| full_vit7_test | 280 | 67.5 (61.8–72.9) | 77.9 | – | 0% |
+| full_vit7_novideo_test | 280 | 65.7 (60.0–71.1) | 76.2 | -1.8 (-8.2 to +4.6) | 0% |
+| full_vit7_s1_test | 280 | 66.4 (61.1–71.8) | 78.2 | -1.1 (-7.1 to +5.0) | 0% |
+2026-12-19 08:00:19 all tested
+2026-12-19 08:00:19 all four done

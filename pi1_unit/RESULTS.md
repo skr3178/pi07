@@ -1,6 +1,6 @@
 # π1 unit replication: results
 
-Final, 2026-12-18 09:35. Every arm is tested on the same 280 held-out simulator starts.
+Final, 2026-12-18 09:35; two more runs added 2026-12-19 (no video and a second seed, both with the seven-goal ViT). Every arm is tested on the same 280 held-out simulator starts.
 
 **In one line:** the best model, all π1 parts plus a seven-goal vision encoder, solves **67.5%** of LIBERO-10 test episodes. Removing its reasoning text costs 20 points, the clearest result of the study and the same direction as π1.
 
@@ -18,6 +18,8 @@ Final, 2026-12-18 09:35. Every arm is tested on the same 280 held-out simulator 
 | **seven-goal ViT** (`full_vit7`) | **full** | **67.5% (61.8–72.9)** | 77.9% | – |
 | | no reasoning | 47.5% (41.8–53.2) | 63.1% | **−20.0 (−26.4 to −13.6)** |
 | | no advantage (q = 0) | 66.1% (60.4–71.4) | 77.9% | −1.4 (−6.8 to +3.9) |
+| | no video (trained without it) | 65.7% (60.0–71.1) | 76.2% | −1.8 (−8.2 to +4.6) |
+| | full, second seed (seed 1) | 66.4% (61.1–71.8) | 78.2% | −1.1 (−7.1 to +5.0) |
 | two-goal ViT (`full`) | full | 41.8% (36.1–47.5) | 55.7% | – |
 | | no reasoning | 28.6% (23.6–33.9) | 47.0% | **−13.2 (−19.6 to −7.1)** |
 | | no advantage (q = 0) | 39.6% (33.9–45.4) | 55.4% | −2.1 (−7.1 to +2.9) |
@@ -27,6 +29,8 @@ Final, 2026-12-18 09:35. Every arm is tested on the same 280 held-out simulator 
 - **Task progress:** counts finished subtasks, with half credit for one of two.
 - **Test-time switches:** "no reasoning" and "no advantage" reuse the same checkpoint with the text or the advantage switched off when the model runs.
 - **Plan fix:** all arms with text use the plan fix described below.
+- **Seed spread:** the same model trained with another seed scores 1.1 points lower, so differences of 1–2 points between arms are within seed noise.
+- **Gradient in pieces:** the no-video and second-seed runs were trained with `--accum 4`, so they fit beside other programs on the GPU (about 8 GB, 3.6 h per model). Each batch of 32 is computed in 4 pieces whose summed gradient equals the one-piece gradient (checked: cosine 0.998, losses equal to 4 decimals with 2 pieces).
 
 Success per task, full arms:
 
@@ -43,17 +47,16 @@ Success per task, full arms:
 |---|---|---|---|---|---|
 | reasoning text | 49.9 → 41.7 | −16% | 67.5 → 47.5 (−30%) | 41.8 → 28.6 (−32%) | **yes, both** |
 | advantage conditioning | 49.9 → 44.8 | −10% | 67.5 → 66.1 (−2%) | 41.8 → 39.6 (−5%) | no |
-| video prediction | 49.9 → 44.0 | −12% | not run | 41.8 → 42.5 (+2%) | no |
+| video prediction | 49.9 → 44.0 | −12% | 67.5 → 65.7 (−3%) | 41.8 → 42.5 (+2%) | no |
 
 **Matches π1:**
 - Reasoning text is the largest single gain, significant for both encoders.
 - A vision encoder trained from scratch on many vision goals is a large gain, in line with π1's own from-scratch ViT trained on many goals. Our encoder adds normals, segmentation, boxes, keypoints and captions to depth and actions, for +25.7 points.
 - Advantage conditioning points the same way as in π1 on both models, but by 1–2 points, too small to detect with 280 episodes.
 
-**Does not match π1:** training-only video prediction gives no detectable gain. Possible reasons:
+**Does not match π1:** training-only video prediction gives no detectable gain with either encoder. With the seven-goal ViT, removing it costs 1.8 points, the same direction as π1 but no larger than the seed spread (1.1). Possible reasons:
 - one frame 16 steps ahead is a weak target;
-- 150 recorded attempts is a small amount of data;
-- a single seed.
+- 150 recorded attempts is a small amount of data.
 
 SaiVLA-JEPA also found future prediction no better than current-frame features on LIBERO-10 (73.84% vs 77.45%).
 
@@ -63,7 +66,7 @@ SaiVLA-JEPA also found future prediction no better than current-frame features o
 - Our "no reasoning" and "no advantage" arms use the full model's checkpoint, with the text or the advantage switched off at test time. π1 may have trained separate models.
 - Our "no video" arm is a separately trained model.
 - The seven-goal ViT had 3,000 extra pre-training steps on COCO and MoGe-2 normals, so part of its gain may be extra compute and data, not the goals themselves. No control with the same steps on two goals was run.
-- One seed per model.
+- Two seeds for the full seven-goal model (67.5% and 66.4%); one seed for every other model.
 
 ## Bug found and fixed: plan skipping
 
@@ -125,12 +128,10 @@ The full model started from this ViT (`full_vit7`) passes all 7 blocking offline
 
 | Item | Why |
 |---|---|
-| SmolVLM2 base (π1's "VLM base" comparison) | out of memory locally at batch 32; cloud credit ran out |
+| SmolVLM2 base (π1's "VLM base" comparison) | now fits locally with `--accum 8` (about 9.5 GB, about 33 h); not started, because the GPU lost CUDA after the PC's night suspend on 2026-12-18 |
 | current-frame control (SaiVLA-JEPA) | not built |
-| second seed | no time |
-| no-video arm with the seven-goal ViT | no time |
-| two-goal ViT with 3,000 extra steps (compute control for the seven-goal gain) | no time |
+| two-goal ViT with 3,000 extra steps (compute control for the seven-goal gain) | the encoder is pre-trained (`vit2x.pt`); the policy run was stopped at step 1,800 of 20,000 by the night suspend on 2026-12-18 |
 | FAST tokenizer | recommended in [BORROW_OR_WRITE.md](BORROW_OR_WRITE.md), not swapped in |
 | plan labels for recorded attempts | the training-side fix for plan skipping; not run |
 
-The tables are reproduced with `python pi1_unit/results.py full_vit7_test full_vit7_test_noreason full_vit7_test_q0` and `python pi1_unit/results.py full_test_fp full_test_noreason full_test_q0_fp full_test_novideo full_vit7_test`. Videos (one per task, start 2) are in `artifacts/pi1_unit/rollouts/full_test_fp/` and `fp_dev/`; the seven-goal test recorded none.
+The tables are reproduced with `python pi1_unit/results.py full_vit7_test full_vit7_test_noreason full_vit7_test_q0`, `python pi1_unit/results.py full_vit7_test full_vit7_novideo_test full_vit7_s1_test` and `python pi1_unit/results.py full_test_fp full_test_noreason full_test_q0_fp full_test_novideo full_vit7_test`. Videos (one per task, start 2) are in `artifacts/pi1_unit/rollouts/full_test_fp/` and `fp_dev/`; the seven-goal test recorded none.
